@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passing Notes — Endless</title>
+</head>
+<body>
+  <div id="app">
+    <header id="topHud" aria-label="Game HUD">
+      <div class="hud-card hud-alert">
+        <div class="hud-row-between">
+          <span id="hudAlertLabel" class="hud-label">ALERTNESS: 0%</span>
+          <span id="hudTeacherLabel" class="hud-sublabel">TEACHERS: 2/4</span>
+        </div>
+        <div class="alert-bar-wrap">
+          <div id="hudAlertFill" class="alert-bar-fill"></div>
+          <div id="hudTick0" class="alert-tick" style="left: 50%;"><span>50%</span></div>
+          <div id="hudTick1" class="alert-tick" style="left: 75%;"><span>75%</span></div>
+        </div>
+      </div>
+
+      <div class="hud-card hud-center">
+        <div class="hud-score-block">
+          <div id="hudScore" class="hud-score-value">SCORE: 0</div>
+          <div id="hudScoreMeta" class="hud-sublabel">BEST: 0 • CHITS: 0</div>
+        </div>
+        <div id="hudNeedBadge" class="hud-need-badge">
+          <span id="hudNeedIcon" class="hud-need-icon" aria-hidden="true"></span>
+          <span class="hud-need-text">
+            <span class="hud-need-kicker">NEED</span>
+            <span id="hudNeedLabel" class="hud-need-label">MATHS</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hud-card hud-right">
+        <div id="hudTimer" class="hud-timer">00:00</div>
+        <div class="hud-actions">
+          <button id="hudMuteBtn" type="button" title="Toggle Audio (M)">SFX</button>
+          <button id="hudPauseBtn" type="button" title="Pause Game (P)">Pause</button>
+          <button id="hudMenuBtn" type="button" title="Start Menu & Map Picker">Menu</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="canvasWrap">
+      <canvas id="gameCanvas" width="1232" height="704"></canvas>
+    </main>
+
+    <footer id="bottomHud" aria-label="Inventory and Controls">
+      <div id="hudInventory" class="hud-inventory"></div>
+      <div class="hud-controls">
+        <button id="editMapBtn" type="button">Edit Map (Tab)</button>
+        <button id="openDebugBtn" type="button">Debug (`)</button>
+        <span class="hud-hint-text">WASD/Arrows: Move | Hold E/Space: Write | 1-3/Scroll: Slot | LMB: Throw | P: Pause</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Title Screen, Map Select, How to Play & Credits -->
+  <div id="startOverlay" class="modal-overlay visible" aria-label="Title Screen">
+    <div class="menu-card">
+      <div class="menu-header">
+        <div>
+          <div class="menu-kicker">ENDLESS STEALTH</div>
+          <h1 class="menu-title">PASSING NOTES</h1>
+          <p class="menu-subtitle">Write chits in the library, dodge teacher vision cones, and keep your friend passing.</p>
+        </div>
+        <div class="menu-best-pill">
+          <span class="menu-best-label">BEST SCORE</span>
+          <span id="menuBestScore" class="menu-best-value">0</span>
+        </div>
+      </div>
+
+      <!-- View 1: Title Screen (3 buttons) -->
+      <div id="menuTitleView" class="menu-view">
+        <div class="title-actions">
+          <button id="menuStartBtn" type="button" class="btn-primary title-btn">Start Game</button>
+          <button id="menuHowToBtn" type="button" class="btn-secondary title-btn">How to Play</button>
+          <button id="menuCreditsBtn" type="button" class="btn-secondary title-btn">Credits</button>
+        </div>
+      </div>
+
+      <!-- View 2: Map Select (after clicking Start Game) -->
+      <div id="menuMapView" class="menu-view" style="display:none;">
+        <div class="menu-section-head">
+          <span>SELECT MAP</span>
+          <span id="menuMapCount" class="menu-section-meta">6 Maps</span>
+        </div>
+        <div id="mapPickerGrid" class="map-picker-grid"></div>
+        <div class="menu-footer">
+          <button id="menuMapBackBtn" type="button" class="btn-secondary">Back</button>
+          <div class="menu-actions">
+            <button id="menuEditorBtn" type="button" class="btn-secondary">Map Editor (Tab)</button>
+            <button id="menuRandomMapBtn" type="button" class="btn-secondary">Random Map</button>
+            <button id="menuPlayBtn" type="button" class="btn-primary">Play Selected</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 3: How to Play -->
+      <div id="menuHowToView" class="menu-view" style="display:none;">
+        <div class="info-panel">
+          <div class="info-item">
+            <strong>1. Check Your Friend's Request</strong>
+            <span>Look at the subject bubble above your friend's desk (or the NEED badge in the top HUD): Maths, Chemistry, or History.</span>
+          </div>
+          <div class="info-item">
+            <strong>2. Write Notes in the Library</strong>
+            <span>Walk to the matching station on the left and hold <b>E</b> or <b>Space</b> to write a chit (carry up to 3 at a time).</span>
+          </div>
+          <div class="info-item">
+            <strong>3. Deliver: Direct Pass vs. Throw</strong>
+            <span>Walk up to your friend's desk for a higher-scoring <b>Direct Pass (150 pts)</b>, or hold &amp; release <b>Left Mouse Button</b> to throw from cover <b>(100 pts)</b>. Walls block throws!</span>
+          </div>
+          <div class="info-item">
+            <strong>4. Avoid Teacher Cones &amp; Escalation</strong>
+            <span>Getting spotted ends the run. Mid-flight crossings and missed chits raise Alertness—triggering extra teachers at <b>50%</b> and <b>75%</b>, plus permanent teachers every <b>400 pts</b>.</span>
+          </div>
+          <div class="menu-controls-strip" style="margin-top: 12px;">
+            <span><b>Move:</b> WASD / Arrows</span>
+            <span><b>Write:</b> Hold E / Space</span>
+            <span><b>Slots:</b> 1-3 / Scroll</span>
+            <span><b>Throw:</b> LMB (RMB/Esc Cancel)</span>
+            <span><b>Pause:</b> P</span>
+            <span><b>Audio:</b> M</span>
+          </div>
+        </div>
+        <div class="menu-footer">
+          <button id="menuHowToBackBtn" type="button" class="btn-secondary">Back</button>
+        </div>
+      </div>
+
+      <!-- View 4: Credits -->
+      <div id="menuCreditsView" class="menu-view" style="display:none;">
+        <div class="info-panel">
+          <div class="info-item">
+            <strong>Passing Notes — Endless</strong>
+            <span>Created by Prince</span>
+          </div>
+          <div class="info-item">
+            <strong>Built With</strong>
+            <span>TypeScript, Vite, HTML5 Canvas, and Web Audio API</span>
+          </div>
+        </div>
+        <div class="menu-footer">
+          <button id="menuCreditsBackBtn" type="button" class="btn-secondary">Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pauseOverlay" class="modal-overlay" aria-label="Pause Menu">
+    <div class="pause-card">
+      <div class="menu-kicker">RUN PAUSED</div>
+      <h2 class="pause-title">PAUSED</h2>
+      <p id="pauseMapName" class="pause-map-name">Map: Classroom 5x5</p>
+      <div class="pause-actions">
+        <button id="pauseResumeBtn" type="button" class="btn-primary">Resume (P)</button>
+        <button id="pauseRestartBtn" type="button" class="btn-secondary">Restart Run (R)</button>
+        <button id="pauseMapPickerBtn" type="button" class="btn-secondary">Change Map / Start Menu</button>
+        <button id="pauseEditorBtn" type="button" class="btn-secondary">Open Map Editor (Tab)</button>
+        <button id="pauseMuteBtn" type="button" class="btn-secondary">Audio: SFX On (M)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="debugPanel" aria-label="Tunable Variables Debug Panel">
+    <h2>
+      <span>Debug Variables</span>
+      <span style="font-size:10px;color:#94a3b8;font-weight:500;">[`] to close</span>
+    </h2>
+    <div id="debugFields"></div>
+    <div class="debug-actions">
+      <button id="resetDefaultsBtn" type="button">Reset Defaults</button>
+      <button id="copyConfigBtn" type="button">Copy Config</button>
+      <button id="debugRestartBtn" type="button">Restart Run</button>
+    </div>
+  </div>
+
+  <div id="endOverlay">
+    <div id="endCard" class="end-card">
+      <div id="endHighScoreBadge" class="high-score-badge" style="display:none;">NEW HIGH SCORE!</div>
+      <h1 id="endTitle" class="end-title">CAUGHT!</h1>
+      <p id="endReason" class="end-reason"></p>
+      <div id="statsGrid" class="stats-grid"></div>
+      <div class="end-actions">
+        <button id="endMenuBtn" type="button" class="btn-secondary">Map Picker</button>
+        <button id="restartBtn" type="button" class="btn-primary">Play Again (R)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editorBar" aria-label="In-Browser Map Editor">
+    <span class="editor-title">MAP EDITOR</span>
+    <label class="editor-field">
+      Map
+      <select id="editorMapSelect"></select>
+    </label>
+    <button id="editorSaveBtn" type="button">Save</button>
+    <button id="editorSaveAsBtn" type="button">Save As</button>
+    <button id="editorDeleteMapBtn" type="button" style="display:none;">Delete</button>
+    <label class="editor-field">
+      Tool
+      <select id="editorTool">
+        <option value="desk">Desk</option>
+        <option value="wall">Wall (Drag)</option>
+        <option value="shelf">Shelf (Drag)</option>
+        <option value="station">Station</option>
+        <option value="spawn">Player Spawn</option>
+        <option value="door">Tag-In Door</option>
+        <option value="patrol">Patrol Waypoint</option>
+        <option value="erase">Erase</option>
+      </select>
+    </label>
+    <span id="editorSubOptionWrap" class="editor-field" style="display:none;">
+      Target
+      <select id="editorSubOption"></select>
+    </span>
+    <button id="editorClearRouteBtn" type="button" style="display:none;">Clear Route</button>
+    <span id="editorCoords" class="editor-coords">x: 14.0, y: 8.0</span>
+    <div class="editor-spacer"></div>
+    <button id="editorCopyJsonBtn" type="button">Copy JSON</button>
+    <button id="editorImportJsonBtn" type="button">Import JSON</button>
+    <button id="editorResetBtn" type="button">Reset Default</button>
+    <button id="editorPlayBtn" class="primary" type="button">Playtest (Tab)</button>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
