@@ -183,6 +183,10 @@ The prototype exists to answer one question: **is the choice between throwing th
 | `` ` `` (Backtick) | Toggle live Tunable Variables debug panel. |
 | `R` | Restart on end screen. |
 
+- The player can move with the keyboard while holding the mouse button to aim.
+- The aim preview is clamped to `throwMaxRange` and ends in a landing marker.
+- Walking over a dropped chit on the floor picks it up automatically when inventory is below `maxChits`.
+
 ---
 
 ## 7. Tunable Variables
@@ -236,14 +240,34 @@ The prototype exists to answer one question: **is the choice between throwing th
 
 ## 9. UI and Feedback
 
-- **HUD:** Exam progress bar (top center), Exam timer (top right), Alertness meter + teacher count (top left, ticks at `50%` and `75%`), Friend's request icon (above desk + mirrored on HUD), 3-slot chit inventory bar (bottom center), write progress ring around player.
-- **Readability:** Active cones red, cooldown cones pale/desaturated; teacher state badges (`! ALERTED`, `? INVESTIGATE`, `~ COOLDOWN` + glasses animation, `RETURN`, `TAG IN`, `EXITING`, `PATROL`); pulsing floor chits; dotted throw arc + landing marker.
-- **Art & Audio:** Grey-box primitives + Web Audio API synthesized SFX (`write tick`, `pickup`, `throw`, `catch`, `confiscate`, `alert sting`, `caught sting`, `tag-in`).
+### 9.1 HUD
+- **HUD:** Exam progress bar (top center) / Endless score & best score, Exam timer (top right), Alertness meter + teacher count (top left, ticks at `50%` and `75%`), Friend's request icon (above desk + mirrored on HUD), 3-slot chit inventory bar (bottom center, highlighting the active throw slot) + carried chit indicator near the player, write progress ring around player.
+
+### 9.2 Readability Requirements
+- Vision cones are always drawn on screen: active cones red, cooldown cones pale/desaturated.
+- Teacher state badges (`! ALERTED`, `? INVESTIGATE`, `~ COOLDOWN` + glasses animation, `RETURN`, `TAG IN`, `EXITING`, `PATROL`).
+- When a chit crosses a cone or is spotted on the floor, play a clear cue (flash on the teacher, short sound).
+- Dropped chits pulse visibly on the floor so both player pickup range and confiscation risk are readable.
+- A tag-in produces a visible, audible event (door opens, teacher walks in).
+- The throw preview uses a dotted arc and a landing marker.
+
+### 9.3 Art & Audio
+- **Grey-box primitives:** Colored shapes for the player, friend, teachers, desks, shelves, dropped chits, and stations.
+- **Audio:** Web Audio API synthesized SFX (`write tick`, `pickup`, `throw`, `catch`, `confiscate`, `alert sting`, `caught sting`, `tag-in`, `win`).
 
 ---
 
 ## 10. Playtest Plan and Success Criteria
 
+### 10.1 Questions to Answer
+- Does throwing ever feel better than the direct pass, or does everyone walk over?
+- Do players use the 3-chit capacity to throw decoy chits as distractions?
+- Do players use the cooldown window as a deliberate timing opportunity?
+- Does `50%` alertness feel recoverable or like a death sentence?
+- Is aiming fun on its own, or does it need obstacles?
+- Is the write time tense or just a wait?
+
+### 10.2 Success Criteria
 | Metric | Target |
 | --- | --- |
 | Players who use both throw and direct pass in a single run | At least `70%` |
@@ -252,6 +276,11 @@ The prototype exists to answer one question: **is the choice between throwing th
 | Runs that recover below `50%` after a tag-in | At least `25%` |
 | Testers who can explain the alertness meter unprompted after one run | At least `80%` |
 | Median run length | `2` to `4` minutes |
+
+### 10.3 Process
+- `5` to `8` testers, `3` runs each, with a short interview afterward.
+- Log per run: throw count, direct-pass count, decoy/confiscation count, crossings, misses, caught reason (player vs. friend catch) or timeout, peak alertness.
+- Change one tunable variable at a time between sessions and record the change.
 
 ---
 
@@ -268,10 +297,15 @@ The prototype exists to answer one question: **is the choice between throwing th
 | Throw vs. direct pass balance | Direct pass risks player; throw risks crossing and catch exposure | Add slowdown or walking-noise cost |
 | Player entry to the hall | Full exam hall floor is walkable outside colliders | Throw-only (no entry) |
 
+### Open Questions to Resolve in Playtests
+- How many answers, and what exam length, make a run feel complete without dragging?
+- Does aim need obstacles (desks blocking the arc) to be interesting, or is distance, cone timing, and friend catch exposure enough?
+- Does the write time need an environmental threat in the library?
+
 ---
 
 ## 12. Future Improvements
-*(See [backlog.md](file:///C:/Users/spamp/Desktop/projects/Passing-Notes/backlog.md) — out of scope for the prototype.)*
+*(See [backlog.md](file:///C:/Users/spamp/Desktop/projects/Passing-Notes/docs/backlog.md) — out of scope for the prototype.)*
 
 ---
 

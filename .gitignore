@@ -1,4 +1,5 @@
 node_modules/
 dist/
+prototypes/
 .DS_Store
 *.local
