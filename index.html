@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Passing Notes — Endless</title>
+  <title>Cheat Drop</title>
 </head>
 <body>
   <div id="app">
@@ -51,8 +51,8 @@
     <footer id="bottomHud" aria-label="Inventory and Controls">
       <div id="hudInventory" class="hud-inventory"></div>
       <div class="hud-controls">
-        <button id="editMapBtn" type="button">Edit Map (Tab)</button>
-        <button id="openDebugBtn" type="button">Debug (`)</button>
+        <button id="editMapBtn" type="button" data-dev-only>Edit Map (Tab)</button>
+        <button id="openDebugBtn" type="button" data-dev-only>Debug (`)</button>
         <span class="hud-hint-text">WASD/Arrows: Move | Hold E/Space: Write | 1-3/Scroll: Slot | LMB: Throw | P: Pause</span>
       </div>
     </footer>
@@ -64,7 +64,7 @@
       <div class="menu-header">
         <div>
           <div class="menu-kicker">ENDLESS STEALTH</div>
-          <h1 class="menu-title">PASSING NOTES</h1>
+          <h1 class="menu-title">CHEAT DROP</h1>
           <p class="menu-subtitle">Write chits in the library, dodge teacher vision cones, and keep your friend passing.</p>
         </div>
         <div class="menu-best-pill">
@@ -93,7 +93,7 @@
         <div class="menu-footer">
           <button id="menuMapBackBtn" type="button" class="btn-secondary">Back</button>
           <div class="menu-actions">
-            <button id="menuEditorBtn" type="button" class="btn-secondary">Map Editor (Tab)</button>
+            <button id="menuEditorBtn" type="button" class="btn-secondary" data-dev-only>Map Editor (Tab)</button>
             <button id="menuRandomMapBtn" type="button" class="btn-secondary">Random Map</button>
             <button id="menuPlayBtn" type="button" class="btn-primary">Play Selected</button>
           </div>
@@ -146,7 +146,7 @@
       <div id="menuCreditsView" class="menu-view" style="display:none;">
         <div class="info-panel">
           <div class="info-item">
-            <strong>Passing Notes — Endless</strong>
+            <strong>Cheat Drop</strong>
             <span>Created by Prince</span>
           </div>
           <div class="info-item">
@@ -171,14 +171,14 @@
         <button id="pauseResumeBtn" type="button" class="btn-primary">Resume (P)</button>
         <button id="pauseRestartBtn" type="button" class="btn-secondary">Restart Run (R)</button>
         <button id="pauseMapPickerBtn" type="button" class="btn-secondary">Change Map / Start Menu</button>
-        <button id="pauseEditorBtn" type="button" class="btn-secondary">Open Map Editor (Tab)</button>
+        <button id="pauseEditorBtn" type="button" class="btn-secondary" data-dev-only>Open Map Editor (Tab)</button>
         <button id="pauseThemeBtn" type="button" class="btn-secondary">Theme</button>
         <button id="pauseMuteBtn" type="button" class="btn-secondary">Audio: SFX On (M)</button>
       </div>
     </div>
   </div>
 
-  <div id="debugPanel" aria-label="Tunable Variables Debug Panel">
+  <div id="debugPanel" aria-label="Tunable Variables Debug Panel" data-dev-only>
     <h2>
       <span>Debug Variables</span>
       <span style="font-size:10px;color:#94a3b8;font-weight:500;">[`] to close</span>
@@ -204,7 +204,7 @@
     </div>
   </div>
 
-  <div id="editorBar" aria-label="In-Browser Map Editor">
+  <div id="editorBar" aria-label="In-Browser Map Editor" data-dev-only>
     <span class="editor-title">MAP EDITOR</span>
     <label class="editor-field">
       Map

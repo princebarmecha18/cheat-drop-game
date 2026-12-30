@@ -47,11 +47,12 @@ Ideas here are **explicitly parked** so the prototype stays focused on testing t
 - **The Percher:** Stationary on a raised front platform, turning intermittently
 
 ### Content, Meta & Platforms
+- **Menu Page Polish:** Make the main menu / title page more attractive
+- **Mobile Controls:** Virtual joystick, touch-and-drag sling throw, context-sensitive write button, responsive layout
+- **Console / Gamepad Controls:** Xbox and PlayStation controller support (Gamepad API: movement stick, aim stick/trigger throw, write/slot/pause bindings)
+- **Soundtrack & Upgraded SFX:** Background soundtrack, dynamic tension scaling with alertness, door creak/close sounds, and richer foley
 - Further visual theme: *Futuristic Data Archive* (robotic overseers, holo-slates, laser grids). The theme system it needs exists (`src/themes/`)
-- Door creak and close sounds
 - Paper chit throw, trail, landing and catch animation
-- Dynamic audio system (tension music scaling with alertness, surface foley)
 - Narrative framing (varied exam types, flavor text, humorous report cards)
 - Difficulty tiers (*Strict Proctor*, *Overcrowded Hall*, *Strict Timer*)
 - Daily seed challenges & leaderboards
-- Mobile port (virtual joystick, touch-and-drag sling, context-sensitive write button)

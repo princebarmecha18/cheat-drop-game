@@ -11,7 +11,6 @@ import {
   rand,
   seedRng
 } from "./config.ts";
-import { initDebugPanel } from "./debugPanel.ts";
 import {
   getActiveChit,
   releaseThrow,
@@ -34,7 +33,8 @@ import {
   rebuildMapGeometry
 } from "./map.ts";
 import { initHud } from "./hud.ts";
-import { initMapEditor, loadSavedMapData } from "./mapEditor.ts";
+import { loadSavedMapData } from "./mapCatalog.ts";
+import type { MapEditorController } from "./mapEditor.ts";
 import { initMenus } from "./menu.ts";
 import { renderGame } from "./render.ts";
 import type { GameState, Station } from "./types.ts";
@@ -230,21 +230,27 @@ function updateMouseWorld(clientX: number, clientY: number): void {
   input.mouseTileY = input.mouseScreenY / TILE_SIZE;
 }
 
-const debugPanel = initDebugPanel(
-  () => game,
-  restartGame,
-  triggerWin
-);
+let debugPanel: { toggle: () => void } | null = null;
+let mapEditor: MapEditorController | null = null;
 
-const mapEditor = initMapEditor(() => {
-  restartGame();
-  if (menus.isStartOpen()) {
-    menus.openStartMenu(game.highScore);
-  }
-});
+if (import.meta.env.DEV) {
+  void Promise.all([import("./debugPanel.ts"), import("./mapEditor.ts")]).then(
+    ([{ initDebugPanel }, { initMapEditor }]) => {
+      debugPanel = initDebugPanel(() => game, restartGame, triggerWin);
+      mapEditor = initMapEditor(() => {
+        restartGame();
+        if (menus.isStartOpen()) {
+          menus.openStartMenu(game.highScore);
+        }
+      });
+    }
+  );
+} else {
+  document.querySelectorAll("[data-dev-only]").forEach((el) => el.remove());
+}
 
 function togglePause(): void {
-  if (game.status !== "playing" || menus.isStartOpen() || mapEditor.isOpen()) return;
+  if (game.status !== "playing" || menus.isStartOpen() || mapEditor?.isOpen()) return;
   game.paused = !game.paused;
   cancelAim();
   menus.syncPauseOverlay(game.paused);
@@ -258,7 +264,7 @@ const menus = initMenus({
     restartGame();
   },
   onOpenEditorFromMenu: () => {
-    if (!mapEditor.isOpen()) mapEditor.toggle();
+    if (mapEditor && !mapEditor.isOpen()) mapEditor.toggle();
   },
   onResume: () => {
     if (game.paused) togglePause();
@@ -269,7 +275,7 @@ const menus = initMenus({
   onOpenEditorFromPause: () => {
     game.paused = false;
     menus.syncPauseOverlay(false);
-    if (!mapEditor.isOpen()) mapEditor.toggle();
+    if (mapEditor && !mapEditor.isOpen()) mapEditor.toggle();
   },
   onToggleMute: () => {
     toggleMuted();
@@ -289,7 +295,7 @@ const hud = initHud({
     togglePause();
   },
   onOpenMenu: () => {
-    if (mapEditor.isOpen()) mapEditor.toggle();
+    if (mapEditor?.isOpen()) mapEditor.toggle();
     cancelAim();
     game.paused = false;
     menus.syncPauseOverlay(false);
@@ -297,7 +303,7 @@ const hud = initHud({
     menus.openStartMenu(game.highScore);
   },
   onToggleDebug: () => {
-    debugPanel.toggle();
+    debugPanel?.toggle();
   }
 });
 
@@ -315,7 +321,7 @@ endMenuBtn.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (e) => {
-  if (e.code === "Tab") {
+  if (import.meta.env.DEV && e.code === "Tab") {
     e.preventDefault();
     cancelAim();
     if (menus.isStartOpen()) menus.closeStartMenu();
@@ -323,18 +329,18 @@ window.addEventListener("keydown", (e) => {
       game.paused = false;
       menus.syncPauseOverlay(false);
     }
-    mapEditor.toggle();
+    mapEditor?.toggle();
     return;
   }
 
-  if (e.code === "Backquote") {
+  if (import.meta.env.DEV && e.code === "Backquote") {
     e.preventDefault();
-    debugPanel.toggle();
+    debugPanel?.toggle();
     return;
   }
 
-  if (mapEditor.isOpen()) return;
-  if (isDebugInputFocused()) return;
+  if (mapEditor?.isOpen()) return;
+  if (import.meta.env.DEV && isDebugInputFocused()) return;
 
   if (menus.isStartOpen()) return;
 
@@ -400,7 +406,7 @@ window.addEventListener("blur", () => {
 
 canvas.addEventListener("mousemove", (e) => {
   updateMouseWorld(e.clientX, e.clientY);
-  if (mapEditor.isOpen()) {
+  if (mapEditor?.isOpen()) {
     mapEditor.onMouseMove(input.mouseTileX, input.mouseTileY);
   }
 });
@@ -409,7 +415,7 @@ canvas.addEventListener("mousedown", (e) => {
   ensureAudio();
   updateMouseWorld(e.clientX, e.clientY);
 
-  if (mapEditor.isOpen()) {
+  if (mapEditor?.isOpen()) {
     mapEditor.onMouseDown(e.button, input.mouseTileX, input.mouseTileY);
     return;
   }
@@ -427,7 +433,7 @@ canvas.addEventListener("mousedown", (e) => {
 });
 
 window.addEventListener("mouseup", (e) => {
-  if (mapEditor.isOpen()) {
+  if (mapEditor?.isOpen()) {
     mapEditor.onMouseUp(e.button, input.mouseTileX, input.mouseTileY);
     return;
   }
@@ -457,7 +463,7 @@ canvas.addEventListener(
 );
 
 function update(dt: number): void {
-  if (game.status !== "playing" || game.paused || mapEditor.isOpen() || menus.isStartOpen()) return;
+  if (game.status !== "playing" || game.paused || mapEditor?.isOpen() || menus.isStartOpen()) return;
 
   game.elapsed += dt;
   if (CONFIG.gameMode === "prototype") {
@@ -531,7 +537,7 @@ function loop(now: number): void {
 
   update(dt);
   renderGame(ctx, game, input, nearStation);
-  mapEditor.renderOverlay(ctx);
+  mapEditor?.renderOverlay(ctx);
   hud.sync(game);
   requestAnimationFrame(loop);
 }

@@ -74,3 +74,10 @@
 - [x] Floors and furniture for `Warm Library`
 - [x] Themed HUD, menus and map thumbnails
 - [x] Playtest readability and door timing on a real screen
+
+## M10: Menu Polish, Mobile & Console Controls, Soundtrack & SFX
+**Timebox Status:** `Pending` (noted `2026-12-30`)
+- [ ] Make the main menu / title page more attractive
+- [ ] Add mobile touch controls (virtual joystick, touch-and-drag sling throw, context-sensitive write button)
+- [ ] Add console / gamepad controls (Xbox & PlayStation via Gamepad API)
+- [ ] Compose/integrate soundtrack and upgrade SFX (including door sounds & dynamic tension)

@@ -1,4 +1,4 @@
-# Passing Notes: Prototype PRD
+# Cheat Drop: Prototype PRD
 
 **Version:** 1.0.0-endless-v1 (Browser-First Vite + TypeScript) — *archived prototypes in `prototypes/`*  
 **Genre:** 2D top-down stealth action-puzzle  

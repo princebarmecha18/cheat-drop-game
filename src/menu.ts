@@ -1,7 +1,7 @@
 import { isMuted } from "./audio.ts";
 import { MAP_COLS, MAP_ROWS, SUBJECT_MAP } from "./config.ts";
 import { activeMapData } from "./map.ts";
-import { getActiveMapId, getAvailableMaps, selectMapById } from "./mapEditor.ts";
+import { getActiveMapId, getAvailableMaps, selectMapById } from "./mapCatalog.ts";
 import { THEMES, getTheme, setTheme } from "./themes/index.ts";
 import type { MapData } from "./types.ts";
 
@@ -127,14 +127,14 @@ export function initMenus(callbacks: {
   const menuBestScoreEl = document.getElementById("menuBestScore") as HTMLSpanElement;
   const menuMapCountEl = document.getElementById("menuMapCount") as HTMLSpanElement;
   const menuPlayBtn = document.getElementById("menuPlayBtn") as HTMLButtonElement;
-  const menuEditorBtn = document.getElementById("menuEditorBtn") as HTMLButtonElement;
+  const menuEditorBtn = document.getElementById("menuEditorBtn") as HTMLButtonElement | null;
 
   const pauseOverlayEl = document.getElementById("pauseOverlay") as HTMLDivElement;
   const pauseMapNameEl = document.getElementById("pauseMapName") as HTMLParagraphElement;
   const pauseResumeBtn = document.getElementById("pauseResumeBtn") as HTMLButtonElement;
   const pauseRestartBtn = document.getElementById("pauseRestartBtn") as HTMLButtonElement;
   const pauseMapPickerBtn = document.getElementById("pauseMapPickerBtn") as HTMLButtonElement;
-  const pauseEditorBtn = document.getElementById("pauseEditorBtn") as HTMLButtonElement;
+  const pauseEditorBtn = document.getElementById("pauseEditorBtn") as HTMLButtonElement | null;
   const pauseMuteBtn = document.getElementById("pauseMuteBtn") as HTMLButtonElement;
 
   const settingsViewEl = document.getElementById("menuSettingsView") as HTMLDivElement;
@@ -314,7 +314,7 @@ export function initMenus(callbacks: {
     callbacks.onStartRun();
   });
 
-  menuEditorBtn.addEventListener("click", () => {
+  menuEditorBtn?.addEventListener("click", () => {
     menuEditorBtn.blur();
     closeStartMenu();
     callbacks.onOpenEditorFromMenu();
@@ -336,7 +336,7 @@ export function initMenus(callbacks: {
     openStartMenu(callbacks.getHighScore(), "map");
   });
 
-  pauseEditorBtn.addEventListener("click", () => {
+  pauseEditorBtn?.addEventListener("click", () => {
     pauseEditorBtn.blur();
     callbacks.onOpenEditorFromPause();
   });

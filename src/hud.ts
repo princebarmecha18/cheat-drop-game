@@ -38,7 +38,7 @@ export function initHud(callbacks: {
   const muteBtn = document.getElementById("hudMuteBtn") as HTMLButtonElement;
   const pauseBtn = document.getElementById("hudPauseBtn") as HTMLButtonElement;
   const menuBtn = document.getElementById("hudMenuBtn") as HTMLButtonElement;
-  const openDebugBtn = document.getElementById("openDebugBtn") as HTMLButtonElement;
+  const openDebugBtn = document.getElementById("openDebugBtn") as HTMLButtonElement | null;
   const inventoryEl = document.getElementById("hudInventory") as HTMLDivElement;
 
   muteBtn.addEventListener("click", () => {
@@ -53,7 +53,7 @@ export function initHud(callbacks: {
     menuBtn.blur();
     callbacks.onOpenMenu();
   });
-  openDebugBtn.addEventListener("click", () => {
+  openDebugBtn?.addEventListener("click", () => {
     openDebugBtn.blur();
     callbacks.onToggleDebug();
   });
