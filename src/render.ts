@@ -7,16 +7,17 @@ import {
   SUBJECT_MAP,
   TILE_SIZE
 } from "./config.ts";
+import { drawDoor } from "./door.ts";
 import { getActiveChit, getAimTarget, getInventoryCount } from "./delivery.ts";
 import {
   BASE_WALLS,
-  DOOR_RECT,
   SHELVES,
   STATIONS,
   THRESHOLD_X,
   activeExamDesks,
   friendDesk
 } from "./map.ts";
+import { getTheme } from "./themes/index.ts";
 import type { GameState, Station, SubjectId } from "./types.ts";
 
 export interface RenderInput {
@@ -81,34 +82,33 @@ export function renderGame(
   nearStation: Station | null
 ): void {
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+  const theme = getTheme();
 
   // 1. Floors: Library (left) & Exam Hall (right)
-  ctx.fillStyle = "#1e293b";
-  ctx.fillRect(0, 0, THRESHOLD_X * TILE_SIZE, CANVAS_H);
-  ctx.fillStyle = "#263349";
-  ctx.fillRect(THRESHOLD_X * TILE_SIZE, 0, CANVAS_W - THRESHOLD_X * TILE_SIZE, CANVAS_H);
+  const scenery = theme.scenery;
+  if (scenery) {
+    scenery.drawFloor(ctx, THRESHOLD_X);
+  } else {
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, 0, THRESHOLD_X * TILE_SIZE, CANVAS_H);
+    ctx.fillStyle = "#263349";
+    ctx.fillRect(THRESHOLD_X * TILE_SIZE, 0, CANVAS_W - THRESHOLD_X * TILE_SIZE, CANVAS_H);
 
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= MAP_COLS; x++) {
-    ctx.beginPath();
-    ctx.moveTo(x * TILE_SIZE, 0);
-    ctx.lineTo(x * TILE_SIZE, CANVAS_H);
-    ctx.stroke();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= MAP_COLS; x++) {
+      ctx.beginPath();
+      ctx.moveTo(x * TILE_SIZE, 0);
+      ctx.lineTo(x * TILE_SIZE, CANVAS_H);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= MAP_ROWS; y++) {
+      ctx.beginPath();
+      ctx.moveTo(0, y * TILE_SIZE);
+      ctx.lineTo(CANVAS_W, y * TILE_SIZE);
+      ctx.stroke();
+    }
   }
-  for (let y = 0; y <= MAP_ROWS; y++) {
-    ctx.beginPath();
-    ctx.moveTo(0, y * TILE_SIZE);
-    ctx.lineTo(CANVAS_W, y * TILE_SIZE);
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
-  ctx.font = "700 13px Inter, sans-serif";
-  ctx.textAlign = "right";
-  ctx.fillText("LIBRARY (SAFE WRITE ZONE)", (THRESHOLD_X - 0.8) * TILE_SIZE, 1.78 * TILE_SIZE);
-  ctx.textAlign = "left";
-  ctx.fillText("EXAM HALL", (THRESHOLD_X + 0.9) * TILE_SIZE, 1.78 * TILE_SIZE);
 
   // 2. Teacher Patrol Paths (Debug toggle)
   if (CONFIG.showPatrolPaths) {
@@ -166,27 +166,7 @@ export function renderGame(
   // 2b. Teacher Vision Cones
   for (const t of game.teachers) {
     if (t.state === "Inactive" || t.conePoly.length < 3) continue;
-    const dimmed = t.state === "Cooldown" && !CONFIG.cooldownConeActive;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(t.conePoly[0].x * TILE_SIZE, t.conePoly[0].y * TILE_SIZE);
-    for (let i = 1; i < t.conePoly.length; i++) {
-      ctx.lineTo(t.conePoly[i].x * TILE_SIZE, t.conePoly[i].y * TILE_SIZE);
-    }
-    ctx.closePath();
-
-    if (dimmed) {
-      ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
-      ctx.strokeStyle = "rgba(203, 213, 225, 0.35)";
-    } else {
-      ctx.fillStyle = "rgba(239, 68, 68, 0.26)";
-      ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
-    }
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
+    theme.drawCone(ctx, t, t.state === "Cooldown" && !CONFIG.cooldownConeActive, game);
   }
 
   // 3. Stations in Library
@@ -254,6 +234,10 @@ export function renderGame(
 
   // 5. Walls, Shelves, Desks, Door
   for (const rect of BASE_WALLS) {
+    if (scenery) {
+      scenery.drawWall(ctx, rect);
+      continue;
+    }
     ctx.fillStyle = "#475569";
     ctx.fillRect(rect.x * TILE_SIZE, rect.y * TILE_SIZE, rect.w * TILE_SIZE, rect.h * TILE_SIZE);
     ctx.strokeStyle = "#64748b";
@@ -261,20 +245,13 @@ export function renderGame(
     ctx.strokeRect(rect.x * TILE_SIZE, rect.y * TILE_SIZE, rect.w * TILE_SIZE, rect.h * TILE_SIZE);
   }
 
-  ctx.save();
-  const doorOpen = game.doorOpenTimer > 0;
-  ctx.fillStyle = doorOpen ? "#f97316" : "#92400e";
-  ctx.fillRect(DOOR_RECT.x * TILE_SIZE, DOOR_RECT.y * TILE_SIZE, DOOR_RECT.w * TILE_SIZE, DOOR_RECT.h * TILE_SIZE);
-  ctx.strokeStyle = "#fbbf24";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(DOOR_RECT.x * TILE_SIZE, DOOR_RECT.y * TILE_SIZE, DOOR_RECT.w * TILE_SIZE, DOOR_RECT.h * TILE_SIZE);
-  ctx.fillStyle = "#fef3c7";
-  ctx.font = "700 10px Inter, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("DOOR", (DOOR_RECT.x + DOOR_RECT.w / 2) * TILE_SIZE, (DOOR_RECT.y + 0.56) * TILE_SIZE);
-  ctx.restore();
+  drawDoor(ctx, game);
 
   for (const shelf of SHELVES) {
+    if (scenery) {
+      scenery.drawShelf(ctx, shelf);
+      continue;
+    }
     ctx.fillStyle = "#78350f";
     ctx.fillRect(shelf.x * TILE_SIZE, shelf.y * TILE_SIZE, shelf.w * TILE_SIZE, shelf.h * TILE_SIZE);
     ctx.strokeStyle = "#b45309";
@@ -283,6 +260,10 @@ export function renderGame(
   }
 
   for (const desk of activeExamDesks) {
+    if (scenery) {
+      scenery.drawDesk(ctx, desk);
+      continue;
+    }
     ctx.fillStyle = "#64748b";
     ctx.fillRect(desk.x * TILE_SIZE, desk.y * TILE_SIZE, desk.w * TILE_SIZE, desk.h * TILE_SIZE);
     ctx.strokeStyle = "#94a3b8";
@@ -307,29 +288,17 @@ export function renderGame(
   }
 
   // Friend's Desk
-  ctx.fillStyle = "#1d4ed8";
-  ctx.fillRect(friendDesk.x * TILE_SIZE, friendDesk.y * TILE_SIZE, friendDesk.w * TILE_SIZE, friendDesk.h * TILE_SIZE);
-  ctx.strokeStyle = "#93c5fd";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(friendDesk.x * TILE_SIZE, friendDesk.y * TILE_SIZE, friendDesk.w * TILE_SIZE, friendDesk.h * TILE_SIZE);
-
-  // Friend avatar
-  ctx.beginPath();
-  ctx.arc(fx, fy, 12, 0, Math.PI * 2);
-  ctx.fillStyle = game.friend.receiveTimer > 0 ? "#fde047" : "#38bdf8";
-  ctx.fill();
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  if (game.friend.receiveTimer > 0) {
-    const prog = 1 - game.friend.receiveTimer / Math.max(0.01, CONFIG.receiveExposureTime);
-    ctx.beginPath();
-    ctx.arc(fx, fy, 20, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 4;
-    ctx.stroke();
+  if (scenery) {
+    scenery.drawFriendDesk(ctx, friendDesk);
+  } else {
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(friendDesk.x * TILE_SIZE, friendDesk.y * TILE_SIZE, friendDesk.w * TILE_SIZE, friendDesk.h * TILE_SIZE);
+    ctx.strokeStyle = "#93c5fd";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(friendDesk.x * TILE_SIZE, friendDesk.y * TILE_SIZE, friendDesk.w * TILE_SIZE, friendDesk.h * TILE_SIZE);
   }
+
+  theme.drawFriend(ctx, game);
 
   // Friend Request Speech Bubble above desk
   const reqSub = SUBJECT_MAP[game.friend.requestedSubject];
@@ -459,95 +428,7 @@ export function renderGame(
 
   // 9. Teachers
   for (const t of game.teachers) {
-    if (t.state === "Inactive") continue;
-    const tx = t.x * TILE_SIZE;
-    const ty = t.y * TILE_SIZE;
-    const rPx = t.radius * TILE_SIZE;
-
-    if (t.flashTimer > 0) {
-      ctx.beginPath();
-      ctx.arc(tx, ty, rPx + 10 * (t.flashTimer / 0.65), 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.9)";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-
-    ctx.beginPath();
-    ctx.arc(tx, ty, rPx, 0, Math.PI * 2);
-    ctx.fillStyle =
-      t.state === "Alerted"
-        ? "#ef4444"
-        : t.state === "Cooldown"
-        ? "#94a3b8"
-        : t.role === "corridor"
-        ? "#ea580c"
-        : "#dc2626";
-    ctx.fill();
-    ctx.strokeStyle = t.role === "corridor" ? "#fed7aa" : "#fef2f2";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(tx, ty);
-    ctx.lineTo(tx + Math.cos(t.facing) * (rPx + 7), ty + Math.sin(t.facing) * (rPx + 7));
-    ctx.strokeStyle = "#fde047";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "800 10px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(t.name, tx, ty);
-    ctx.textBaseline = "alphabetic";
-
-    let badge = "PATROL";
-    let badgeColor = "#fca5a5";
-    if (t.state === "Alerted") {
-      badge = "! ALERTED";
-      badgeColor = "#f87171";
-    } else if (t.state === "Investigate") {
-      badge = `? INVESTIGATE ${Math.ceil(t.stateTimer)}s`;
-      badgeColor = "#facc15";
-    } else if (t.state === "Cooldown") {
-      badge = `~ COOLDOWN ${t.stateTimer.toFixed(1)}s`;
-      badgeColor = "#cbd5e1";
-    } else if (t.state === "Return") {
-      badge = "RETURN";
-      badgeColor = "#93c5fd";
-    } else if (t.state === "Entering") {
-      badge = "TAG IN";
-      badgeColor = "#fb923c";
-    } else if (t.state === "Exiting") {
-      badge = "EXITING";
-      badgeColor = "#94a3b8";
-    }
-
-    // Freeze cooldown glasses bob while paused using game.elapsed
-    if (t.state === "Cooldown") {
-      ctx.save();
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 1.5;
-      const gy = ty - rPx - 22 + Math.sin(game.elapsed * 8) * 1.5;
-      ctx.strokeRect(tx - 9, gy - 3, 7, 5);
-      ctx.strokeRect(tx + 2, gy - 3, 7, 5);
-      ctx.beginPath();
-      ctx.moveTo(tx - 2, gy);
-      ctx.lineTo(tx + 2, gy);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    ctx.font = "700 10px Inter, sans-serif";
-    const textW = ctx.measureText(badge).width + 10;
-    const labelY = t.state === "Cooldown" ? ty - rPx - 36 : ty - rPx - 18;
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-    ctx.beginPath();
-    ctx.roundRect(tx - textW / 2, labelY - 9, textW, 14, 4);
-    ctx.fill();
-    ctx.fillStyle = badgeColor;
-    ctx.textAlign = "center";
-    ctx.fillText(badge, tx, labelY + 1.5);
+    if (t.state !== "Inactive") theme.drawTeacher(ctx, t, game);
   }
 
   // 10. Player
@@ -571,13 +452,7 @@ export function renderGame(
     ctx.stroke();
   }
 
-  ctx.beginPath();
-  ctx.arc(px, py, pr, 0, Math.PI * 2);
-  ctx.fillStyle = "#22c55e";
-  ctx.fill();
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
+  theme.drawPlayer(ctx, game);
 
   let pipOffset = 0;
   const count = getInventoryCount(game);

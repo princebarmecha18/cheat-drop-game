@@ -15,7 +15,7 @@ Ideas here are **explicitly parked** so the prototype stays focused on testing t
 
 ## 2. Deferred / On-Hold Items
 - **M5.3 Telemetry Export:** End-screen JSON/CSV/Clipboard export button *(on hold until user go-ahead)*.
-- **Concept Art:** Visual direction and sketches for the Notion `Concept Art` page *(on hold until user go-ahead)*.
+- **Concept Art:** Sketches for the Notion `Concept Art` page *(still on hold; in-game visual work started `2026-12-29`, see `milestones.md` M9)*.
 
 ---
 
@@ -47,7 +47,9 @@ Ideas here are **explicitly parked** so the prototype stays focused on testing t
 - **The Percher:** Stationary on a raised front platform, turning intermittently
 
 ### Content, Meta & Platforms
-- Second visual theme: *Futuristic Data Archive* (robotic overseers, holo-slates, laser grids)
+- Further visual theme: *Futuristic Data Archive* (robotic overseers, holo-slates, laser grids). The theme system it needs exists (`src/themes/`)
+- Door creak and close sounds
+- Paper chit throw, trail, landing and catch animation
 - Dynamic audio system (tension music scaling with alertness, surface foley)
 - Narrative framing (varied exam types, flavor text, humorous report cards)
 - Difficulty tiers (*Strict Proctor*, *Overcrowded Hall*, *Strict Timer*)

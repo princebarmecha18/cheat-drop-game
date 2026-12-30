@@ -78,6 +78,7 @@
         <div class="title-actions">
           <button id="menuStartBtn" type="button" class="btn-primary title-btn">Start Game</button>
           <button id="menuHowToBtn" type="button" class="btn-secondary title-btn">How to Play</button>
+          <button id="menuSettingsBtn" type="button" class="btn-secondary title-btn">Settings</button>
           <button id="menuCreditsBtn" type="button" class="btn-secondary title-btn">Credits</button>
         </div>
       </div>
@@ -132,6 +133,15 @@
         </div>
       </div>
 
+      <!-- View 5: Settings -->
+      <div id="menuSettingsView" class="menu-view" style="display:none;">
+        <div class="menu-section-head"><span>THEME</span></div>
+        <div id="themeOptions" class="theme-options"></div>
+        <div class="menu-footer">
+          <button id="menuSettingsBackBtn" type="button" class="btn-secondary">Back</button>
+        </div>
+      </div>
+
       <!-- View 4: Credits -->
       <div id="menuCreditsView" class="menu-view" style="display:none;">
         <div class="info-panel">
@@ -162,6 +172,7 @@
         <button id="pauseRestartBtn" type="button" class="btn-secondary">Restart Run (R)</button>
         <button id="pauseMapPickerBtn" type="button" class="btn-secondary">Change Map / Start Menu</button>
         <button id="pauseEditorBtn" type="button" class="btn-secondary">Open Map Editor (Tab)</button>
+        <button id="pauseThemeBtn" type="button" class="btn-secondary">Theme</button>
         <button id="pauseMuteBtn" type="button" class="btn-secondary">Audio: SFX On (M)</button>
       </div>
     </div>

@@ -41,10 +41,14 @@ export function syncTeacherThresholds(game: GameState): void {
         t.flashTimer = 0.8;
         game.doorOpenTimer = 1.4;
         SFX.tagIn();
-        addFloatingCue(game, DOOR_POS.x, DOOR_POS.y + 0.8, `EXAM HALL ${t.name} TAG IN!`, "#f97316");
+        addFloatingCue(game, DOOR_POS.x, DOOR_POS.y + 0.8, `${t.name} TAG IN!`, "#f97316");
       } else if (t.state === "Exiting") {
-        t.state = "Patrol";
-        t.path = [];
+        // Walk back around obstacles to the nearest point of the patrol.
+        const distanceTo = (i: number): number => Math.hypot(t.route[i].x - t.x, t.route[i].y - t.y);
+        t.waypointIdx = t.route.reduce((best, _, i) => (distanceTo(i) < distanceTo(best) ? i : best), 0);
+        const back = t.route[t.waypointIdx];
+        t.state = "Return";
+        t.path = findPath(t.x, t.y, back.x, back.y);
         addFloatingCue(game, t.x, t.y - 0.7, "RESUMING PATROL", "#f97316");
       }
     } else {

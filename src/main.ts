@@ -273,7 +273,8 @@ const menus = initMenus({
   },
   onToggleMute: () => {
     toggleMuted();
-  }
+  },
+  getHighScore: () => game.highScore
 });
 
 const hud = initHud({
@@ -353,6 +354,10 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (game.paused) {
+    if (e.code === "Escape" && !e.repeat) {
+      togglePause();
+      return;
+    }
     if (e.code === "KeyR" && !e.repeat) {
       restartGame();
       return;

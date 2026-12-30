@@ -181,6 +181,16 @@ export function isFriendDeskCoveredByCone(game: GameState, teacher: Teacher): bo
   return false;
 }
 
+/**
+ * Whether a floor note lies where this teacher is allowed to walk. Hall teachers
+ * stay in the exam hall; the corridor teacher stays near their patrol line.
+ */
+export function canReachFloorChit(teacher: Teacher, chit: Point): boolean {
+  if (teacher.role !== "corridor") return chit.x >= THRESHOLD_X - 0.1;
+  const xs = teacher.route.map((p) => p.x);
+  return chit.x >= Math.min(...xs) - 1.5 && chit.x <= Math.max(...xs) + 1.5;
+}
+
 function clampInvestigationPoint(tx: number, ty: number): Point {
   return {
     x: Math.max(THRESHOLD_X + 0.4, Math.min(26.2, tx)),
@@ -207,12 +217,10 @@ export function alertTeacher(
   targetPos: Point,
   floorChitId: number | null = null
 ): void {
+  // A floor note is fetched from where it lies; see canReachFloorChit.
   const clamped =
     floorChitId !== null
-      ? {
-          x: Math.max(THRESHOLD_X - 0.1, Math.min(26.2, targetPos.x)),
-          y: Math.max(1.6, Math.min(14.4, targetPos.y))
-        }
+      ? { x: targetPos.x, y: targetPos.y }
       : clampInvestigationPoint(targetPos.x, targetPos.y);
 
   teacher.flashTimer = 0.65;
@@ -373,7 +381,7 @@ export function updateTeachers(game: GameState, dt: number, onLoss: LossHandler)
         t.queuedAlert = null;
         t.conePoly = [];
         game.doorOpenTimer = 1.2;
-        addFloatingCue(game, DOOR_POS.x, DOOR_POS.y + 0.8, `EXAM HALL ${t.name} EXITED`, "#94a3b8");
+        addFloatingCue(game, DOOR_POS.x, DOOR_POS.y + 0.8, `${t.name} EXITED`, "#94a3b8");
         continue;
       }
     }
@@ -400,7 +408,7 @@ export function updateTeachers(game: GameState, dt: number, onLoss: LossHandler)
       const busyWithChit = t.state === "Alerted" && t.targetFloorChitId !== null;
       for (const fc of game.floorChits) {
         if (busyWithChit || t.queuedAlert) break;
-        if (isPointInVisionCone(t, fc.x, fc.y, allSegments)) {
+        if (canReachFloorChit(t, fc) && isPointInVisionCone(t, fc.x, fc.y, allSegments)) {
           alertTeacher(game, t, { x: fc.x, y: fc.y }, fc.id);
           break;
         }

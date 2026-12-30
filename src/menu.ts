@@ -2,7 +2,41 @@ import { isMuted } from "./audio.ts";
 import { MAP_COLS, MAP_ROWS, SUBJECT_MAP } from "./config.ts";
 import { activeMapData } from "./map.ts";
 import { getActiveMapId, getAvailableMaps, selectMapById } from "./mapEditor.ts";
+import { THEMES, getTheme, setTheme } from "./themes/index.ts";
 import type { MapData } from "./types.ts";
+
+const THUMB_PALETTES: Record<
+  string,
+  { libFloor: string; hallFloor: string; shelf: string; desk: string; wall: string; door: string; spawn: string }
+> = {
+  academy: {
+    libFloor: "#291810",
+    hallFloor: "#332116",
+    shelf: "#8a4822",
+    desk: "#b88a56",
+    wall: "#783528",
+    door: "#e0a82e",
+    spawn: "#f2c14e"
+  },
+  "warm-library": {
+    libFloor: "#362316",
+    hallFloor: "#3d291c",
+    shelf: "#854d27",
+    desk: "#c58b4e",
+    wall: "#b59d7e",
+    door: "#f59e0b",
+    spawn: "#7ddc6a"
+  },
+  classic: {
+    libFloor: "#1e293b",
+    hallFloor: "#263349",
+    shelf: "#92400e",
+    desk: "#64748b",
+    wall: "#475569",
+    door: "#f97316",
+    spawn: "#22c55e"
+  }
+};
 
 function drawMapThumbnail(canvas: HTMLCanvasElement, map: MapData): void {
   const ctx = canvas.getContext("2d");
@@ -11,35 +45,36 @@ function drawMapThumbnail(canvas: HTMLCanvasElement, map: MapData): void {
   const h = canvas.height;
   const sx = w / MAP_COLS;
   const sy = h / MAP_ROWS;
+  const pal = THUMB_PALETTES[getTheme().id] ?? THUMB_PALETTES.classic;
 
   ctx.clearRect(0, 0, w, h);
 
   // Library vs Exam Hall floors
-  ctx.fillStyle = "#1e293b";
+  ctx.fillStyle = pal.libFloor;
   ctx.fillRect(0, 0, map.thresholdX * sx, h);
-  ctx.fillStyle = "#263349";
+  ctx.fillStyle = pal.hallFloor;
   ctx.fillRect(map.thresholdX * sx, 0, w - map.thresholdX * sx, h);
 
   // Shelves
-  ctx.fillStyle = "#92400e";
+  ctx.fillStyle = pal.shelf;
   for (const s of map.shelves) {
     ctx.fillRect(s.x * sx, s.y * sy, s.w * sx, s.h * sy);
   }
 
   // Desks
-  ctx.fillStyle = "#64748b";
+  ctx.fillStyle = pal.desk;
   for (const d of map.desks) {
     ctx.fillRect(d.x * sx, d.y * sy, d.w * sx, d.h * sy);
   }
 
   // Walls
-  ctx.fillStyle = "#475569";
+  ctx.fillStyle = pal.wall;
   for (const wall of map.walls) {
     ctx.fillRect(wall.x * sx, wall.y * sy, wall.w * sx, wall.h * sy);
   }
 
   // Door
-  ctx.fillStyle = "#f97316";
+  ctx.fillStyle = pal.door;
   ctx.fillRect(map.doorRect.x * sx, map.doorRect.y * sy, map.doorRect.w * sx, map.doorRect.h * sy);
 
   // Stations
@@ -51,7 +86,7 @@ function drawMapThumbnail(canvas: HTMLCanvasElement, map: MapData): void {
   }
 
   // Player spawn
-  ctx.fillStyle = "#22c55e";
+  ctx.fillStyle = pal.spawn;
   ctx.beginPath();
   ctx.arc(map.playerSpawn.x * sx, map.playerSpawn.y * sy, 3, 0, Math.PI * 2);
   ctx.fill();
@@ -72,6 +107,7 @@ export function initMenus(callbacks: {
   onRestart: () => void;
   onOpenEditorFromPause: () => void;
   onToggleMute: () => void;
+  getHighScore: () => number;
 }): MenuController {
   const startOverlayEl = document.getElementById("startOverlay") as HTMLDivElement;
   const titleViewEl = document.getElementById("menuTitleView") as HTMLDivElement;
@@ -101,13 +137,45 @@ export function initMenus(callbacks: {
   const pauseEditorBtn = document.getElementById("pauseEditorBtn") as HTMLButtonElement;
   const pauseMuteBtn = document.getElementById("pauseMuteBtn") as HTMLButtonElement;
 
+  const settingsViewEl = document.getElementById("menuSettingsView") as HTMLDivElement;
+  const menuSettingsBtn = document.getElementById("menuSettingsBtn") as HTMLButtonElement;
+  const menuSettingsBackBtn = document.getElementById("menuSettingsBackBtn") as HTMLButtonElement;
+  const themeOptionsEl = document.getElementById("themeOptions") as HTMLDivElement;
+  const pauseThemeBtn = document.getElementById("pauseThemeBtn") as HTMLButtonElement;
+
   let startOpen = true;
 
-  const setView = (view: "title" | "map" | "howto" | "credits"): void => {
+  const setView = (view: "title" | "map" | "howto" | "credits" | "settings"): void => {
     titleViewEl.style.display = view === "title" ? "flex" : "none";
     mapViewEl.style.display = view === "map" ? "flex" : "none";
     howToViewEl.style.display = view === "howto" ? "flex" : "none";
     creditsViewEl.style.display = view === "credits" ? "flex" : "none";
+    settingsViewEl.style.display = view === "settings" ? "flex" : "none";
+  };
+
+  const renderThemeOptions = (): void => {
+    themeOptionsEl.innerHTML = "";
+    for (const theme of THEMES) {
+      const selected = theme.id === getTheme().id;
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = `theme-option${selected ? " selected" : ""}`;
+      option.setAttribute("aria-pressed", String(selected));
+      const name = document.createElement("strong");
+      name.textContent = theme.label;
+      const about = document.createElement("span");
+      about.textContent = theme.description;
+      option.append(name, about);
+      option.addEventListener("click", () => {
+        setTheme(theme.id);
+        renderThemeOptions();
+      });
+      themeOptionsEl.appendChild(option);
+    }
+  };
+
+  const syncPauseThemeLabel = (): void => {
+    pauseThemeBtn.textContent = `Theme: ${getTheme().label}`;
   };
 
   const renderMapPicker = (): void => {
@@ -189,6 +257,7 @@ export function initMenus(callbacks: {
     if (paused && !startOpen) {
       pauseMapNameEl.textContent = `Map: ${activeMapData.name}`;
       syncPauseMuteLabel();
+      syncPauseThemeLabel();
       pauseOverlayEl.classList.add("visible");
     } else {
       pauseOverlayEl.classList.remove("visible");
@@ -264,7 +333,7 @@ export function initMenus(callbacks: {
   pauseMapPickerBtn.addEventListener("click", () => {
     pauseMapPickerBtn.blur();
     callbacks.onRestart();
-    openStartMenu(parseInt(menuBestScoreEl.textContent || "0", 10) || 0, "map");
+    openStartMenu(callbacks.getHighScore(), "map");
   });
 
   pauseEditorBtn.addEventListener("click", () => {
@@ -276,6 +345,24 @@ export function initMenus(callbacks: {
     pauseMuteBtn.blur();
     callbacks.onToggleMute();
     syncPauseMuteLabel();
+  });
+
+  menuSettingsBtn.addEventListener("click", () => {
+    menuSettingsBtn.blur();
+    renderThemeOptions();
+    setView("settings");
+  });
+
+  menuSettingsBackBtn.addEventListener("click", () => {
+    menuSettingsBackBtn.blur();
+    setView("title");
+  });
+
+  pauseThemeBtn.addEventListener("click", () => {
+    pauseThemeBtn.blur();
+    const index = THEMES.findIndex((theme) => theme.id === getTheme().id);
+    setTheme(THEMES[(index + 1) % THEMES.length].id);
+    syncPauseThemeLabel();
   });
 
   setView("title");

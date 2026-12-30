@@ -17,7 +17,6 @@ export const DEFAULT_MAP_DATA: MapData = {
     { x: 10.5, y: 1, w: 0.5, h: 0.5, kind: "wall" }
   ],
   shelves: [
-    { x: 1, y: 15, w: 6.5, h: 0.5, kind: "shelf" },
     { x: 1, y: 10.5, w: 0.5, h: 0.5, kind: "shelf" },
     { x: 1.5, y: 10, w: 0.5, h: 0.5, kind: "shelf" },
     { x: 1, y: 10, w: 0.5, h: 0.5, kind: "shelf" },
@@ -35,7 +34,8 @@ export const DEFAULT_MAP_DATA: MapData = {
     { x: 5, y: 6, w: 2.5, h: 0.5, kind: "shelf" },
     { x: 5, y: 9.5, w: 2.5, h: 0.5, kind: "shelf" },
     { x: 5, y: 9, w: 2.5, h: 0.5, kind: "shelf" },
-    { x: 2, y: 9, w: 1.5, h: 0.5, kind: "shelf" }
+    { x: 2, y: 9, w: 1.5, h: 0.5, kind: "shelf" },
+    { x: 2, y: 14, w: 5.5, h: 0.5, kind: "shelf" }
   ],
   desks: [
     // Row 1
@@ -149,11 +149,11 @@ export const DUAL_DOORS_MAP_DATA: MapData = {
     { x: 10.5, y: 12.2, w: 1.0, h: 2.8, kind: "wall" }
   ],
   shelves: [
-    { x: 1.8, y: 1.35, w: 7.8, h: 0.6, kind: "shelf" },
-    { x: 1.25, y: 2.1, w: 0.55, h: 11.8, kind: "shelf" },
-    { x: 1.8, y: 14.05, w: 7.8, h: 0.6, kind: "shelf" },
-    { x: 7.0, y: 2.1, w: 0.5, h: 5.3, kind: "shelf" },
-    { x: 7.0, y: 8.6, w: 0.5, h: 5.3, kind: "shelf" }
+    { x: 7, y: 2.1, w: 0.5, h: 5.3, kind: "shelf" },
+    { x: 7, y: 8.6, w: 0.5, h: 5.3, kind: "shelf" },
+    { x: 1, y: 1, w: 8.5, h: 1, kind: "shelf" },
+    { x: 1, y: 2, w: 1, h: 13, kind: "shelf" },
+    { x: 2, y: 14, w: 7.5, h: 1, kind: "shelf" }
   ],
   desks: [
     { x: 13.4, y: 2.1, w: 1.6, h: 0.9, kind: "desk" },
@@ -719,6 +719,40 @@ export const BUILT_IN_MAPS: BuiltInMapEntry[] = [
   { id: "builtin:grand-exam-hall-6x5", data: GRAND_EXAM_HALL_6X5_MAP_DATA },
   { id: "builtin:library-maze-3x5", data: LIBRARY_MAZE_3X5_MAP_DATA }
 ];
+
+const isNumber = (v: unknown): boolean => typeof v === "number" && Number.isFinite(v);
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+const hasNumbers = (v: unknown, keys: string[]): boolean =>
+  isObject(v) && keys.every((key) => isNumber(v[key]));
+const isList = (v: unknown, test: (item: unknown) => boolean): boolean =>
+  Array.isArray(v) && v.every(test);
+
+/** Returns what is wrong with a map from storage or import, or null if it is usable. */
+export function findMapDataProblem(data: unknown): string | null {
+  if (!isObject(data)) return "it is not a map object";
+  const box = ["x", "y", "w", "h"];
+  const point = ["x", "y"];
+  if (typeof data.name !== "string") return "name";
+  if (!isNumber(data.thresholdX)) return "thresholdX";
+  if (!isNumber(data.friendDefaultY)) return "friendDefaultY";
+  if (!hasNumbers(data.doorPos, point)) return "doorPos";
+  if (!hasNumbers(data.doorRect, box)) return "doorRect";
+  if (!hasNumbers(data.playerSpawn, point)) return "playerSpawn";
+  for (const key of ["walls", "shelves", "desks"]) {
+    if (!isList(data[key], (r) => hasNumbers(r, box))) return key;
+  }
+  const stationOk = (s: unknown): boolean =>
+    hasNumbers(s, point) && ["maths", "chemistry", "history"].includes((s as { subject: string }).subject);
+  if (!isList(data.stations, stationOk)) return "stations";
+  const teacherOk = (t: unknown): boolean =>
+    hasNumbers(t, ["tagInIndex", "hallIndex", "startWaypointIdx", "startFacing"]) &&
+    isObject(t) &&
+    typeof t.name === "string" &&
+    (t.role === "corridor" || t.role === "hall") &&
+    isList(t.route, (p) => hasNumbers(p, point));
+  if (!isList(data.teachers, teacherOk)) return "teachers";
+  return null;
+}
 
 export function cloneMapData(data: MapData): MapData {
   return JSON.parse(JSON.stringify(data)) as MapData;

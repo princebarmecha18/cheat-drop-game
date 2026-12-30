@@ -6,7 +6,10 @@
 **Status:** Active Browser-First Build ([index.html](file:///C:/Users/spamp/Desktop/projects/Passing-Notes/index.html) + `src/`; prototypes preserved in `prototypes/index-v0.1.2.html` & `prototypes/index-v0.1.3.html`)
 
 > **Active Build Deltas (Browser-First Endless v1):**
-> - **Modular Vite + TypeScript Port:** Split into `src/` modules (`config`, `mapData`, `map`, `geometry`, `alertness`, `ai`, `delivery`, `render`, `debugPanel`, `mapEditor`, `audio`, `main`).
+> - **Futuristic Setting (AI / Robot Proctors):** Set in a futuristic academy where human students pass notes to outsmart **optical-only robot / AI teachers**. Proctors have **no acoustic/hearing sensors**—they cannot hear footsteps behind them and detect threats solely via their visual scanner cones.
+> - **Visual Themes (`2026-12-29`):** Three switchable themes (`src/themes/`): **Old Academy** (default), **Warm Library**, and **Classic**, chosen under **Settings** on the title screen or with the **Theme** button on the pause screen, and remembered in `localStorage` (`passing_notes_theme_v1`). Themes only draw; hitboxes, cones and rules are identical. Old Academy and Warm Library currently show **human** students and staff, while the robot-proctor setting above remains the written lore (its visual theme is not built).
+> - **Map Presentation (`2026-12-29`):** Zone labels removed from the map. The tag-in door is a pair of wooden doors that swing open and shut as teachers enter or leave (all themes).
+> - **Modular Vite + TypeScript Port:** Split into `src/` modules (`config`, `mapData`, `map`, `geometry`, `alertness`, `ai`, `delivery`, `render`, `door`, `themes/`, `debugPanel`, `mapEditor`, `audio`, `main`).
 > - **Endless v1 Default (`gameMode: "endless"`):** Infinite score loop (`directPassPoints: 150`, `throwPoints: 100`), `localStorage` high score, **alternating Friend bench after every delivery**, and **score-based permanent teacher escalation** (`scoreTeacherStep: 400`). Classic `"prototype"` mode remains selectable in the `` ` `` debug panel.
 > - **Tuned Defaults (`src/config.ts`):** `writeTime: 2.0 s`, `throwMaxRange: 10`, `throwFlightTime: 0.6 s`, `baseTeacherSpeed: 1.6 tiles/s`, `coneRange: 5`, `corridorConeRange: 4.5`, `coneEdgeMargin: 0.2`, `cooldownTime: 1.2 s`, `cooldownConeActive: true`, `playerRadius: 0.3`, `stationRadius: 1.0`, `pickupRadius: 0.3`.
 > - **Wall Blocking:** Walls (`BASE_WALLS`) block thrown chits (clamped `0.18` tiles before impact with a red `"WALL"` aim indicator) and block direct passes; shelves and desks remain throwable over.
@@ -18,7 +21,7 @@
 ## 1. Overview
 
 ### 1.1 Concept
-You play the **"Wingman"** helping a friend cheat in an exam. Your friend shows an icon for the subject they need help with (a compass for maths, test tubes for chemistry, a scroll/hourglass for history). You sneak to the matching section of the library, hold to write down the notes, return to the exam hall, and deliver the chit to your friend—either by **throwing** it or by **walking up and passing it directly**. You can carry up to 3 chits at once, allowing you to use spare chits as distractions to lure teachers away. A teacher patrols the hall with a vision cone. If the teacher sees you—or sees your friend catching a thrown chit—you are caught instantly. If a thrown chit crosses the teacher's cone or lands in sight on the floor, the teacher investigates and confiscates it.
+Set in a futuristic academy, you play the **"Wingman"** helping a friend cheat in an exam proctored by **AI / robot teachers**. Your friend shows an icon for the subject they need help with (Maths, Chemistry, or History). You sneak to the matching section of the library/archive, hold to prepare the note, return to the exam hall, and deliver the chit to your friend—either by **throwing** it or by **walking up and passing it directly**. You can carry up to 3 chits at once, allowing you to use spare chits as distractions to lure robot proctors away. Because the robot proctors are **optical-only** (no hearing/acoustic sensors), they cannot hear footsteps behind them—they only detect what enters their active **scanner vision cones**. If a proctor sees you—or sees your friend catching a thrown chit—you are caught instantly. If a thrown chit crosses a proctor's cone or lands in sight on the floor, the proctor investigates and confiscates it.
 
 ### 1.2 Purpose of This Prototype
 The prototype exists to answer one question: **is the choice between throwing the chit and walking it over a fun, readable decision?** Everything in scope supports testing that choice. Everything else is deferred to `backlog.md` (Section 12).
@@ -145,7 +148,7 @@ The prototype exists to answer one question: **is the choice between throwing th
 | T-3 | If a teacher is in Investigate or Cooldown and is alerted again, the new alert is queued and replaces the current one only after Cooldown ends. |
 | T-4 | If a single chit crosses multiple teachers' cones, only the nearest teacher is alerted. Others keep patrolling. |
 | T-5 | Teachers on duty each have their own patrol route and a staggered starting position to avoid bunching. |
-| T-6 | A teacher never leaves the exam hall in the prototype, except when exiting on alertness drop (see A-7). |
+| T-6 | A teacher never leaves the exam hall in the prototype, except when exiting on alertness drop (see A-7). Teachers react only to floor chits they can walk to: hall teachers in the hall, the corridor teacher within 1.5 tiles of their patrol line. |
 
 ### 5.6 Alertness System
 | ID | Requirement |
@@ -244,15 +247,15 @@ The prototype exists to answer one question: **is the choice between throwing th
 - **HUD:** Exam progress bar (top center) / Endless score & best score, Exam timer (top right), Alertness meter + teacher count (top left, ticks at `50%` and `75%`), Friend's request icon (above desk + mirrored on HUD), 3-slot chit inventory bar (bottom center, highlighting the active throw slot) + carried chit indicator near the player, write progress ring around player.
 
 ### 9.2 Readability Requirements
-- Vision cones are always drawn on screen: active cones red, cooldown cones pale/desaturated.
-- Teacher state badges (`! ALERTED`, `? INVESTIGATE`, `~ COOLDOWN` + glasses animation, `RETURN`, `TAG IN`, `EXITING`, `PATROL`).
+- Vision cones are always drawn on screen and cooldown cones are pale. Active colour depends on the theme: red in Classic; amber or orange on patrol, turning red when alerted, in Old Academy and Warm Library.
+- Teacher state cues: Classic uses text badges (`! ALERTED`, `? INVESTIGATE`, `~ COOLDOWN` + glasses animation, `RETURN`, `TAG IN`, `EXITING`, `PATROL`). Old Academy and Warm Library use `!`, `?` (with countdown ring) and `…` bubbles.
 - When a chit crosses a cone or is spotted on the floor, play a clear cue (flash on the teacher, short sound).
 - Dropped chits pulse visibly on the floor so both player pickup range and confiscation risk are readable.
-- A tag-in produces a visible, audible event (door opens, teacher walks in).
+- A tag-in produces a visible, audible event (the double door swings open, the teacher walks in, the door closes). The door also opens for a teacher who is leaving.
 - The throw preview uses a dotted arc and a landing marker.
 
 ### 9.3 Art & Audio
-- **Grey-box primitives:** Colored shapes for the player, friend, teachers, desks, shelves, dropped chits, and stations.
+- **Code-drawn art (no image files in game):** Old Academy draws uniformed students, a corridor prefect, exam hall staff, wooden floors and desks, brick walls and bookshelves. Warm Library draws people and lamplight cones over the plain room. Classic keeps the grey-box shapes.
 - **Audio:** Web Audio API synthesized SFX (`write tick`, `pickup`, `throw`, `catch`, `confiscate`, `alert sting`, `caught sting`, `tag-in`, `win`).
 
 ---

@@ -39,6 +39,10 @@ export function applyMapData(data: MapData, game: GameState | null = null): void
   THRESHOLD_X = activeMapData.thresholdX;
   DOOR_POS = { ...activeMapData.doorPos };
   DOOR_RECT = { ...activeMapData.doorRect };
+  // Maps saved by an older editor can have the entry point far from the door.
+  if (DOOR_POS.y > DOOR_RECT.y + DOOR_RECT.h + 1) {
+    DOOR_POS = { x: DOOR_RECT.x + DOOR_RECT.w / 2, y: DOOR_RECT.y + DOOR_RECT.h + 0.4 };
+  }
   FRIEND_DEFAULT_Y = activeMapData.friendDefaultY;
   PLAYER_SPAWN = { ...activeMapData.playerSpawn };
   BASE_WALLS = activeMapData.walls;

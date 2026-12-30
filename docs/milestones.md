@@ -64,3 +64,13 @@
 - [x] Build **In-Browser Map Editor (`Tab`)** with `6` built-in map presets, `localStorage` Saved Maps dropdown, Save/Save As/Delete, and JSON Copy/Import
 - [x] Block chit throws and direct passes through walls (`wallSegments` + `raycastSegments`, red `"WALL"` aim indicator) while keeping shelves/desks throwable over
 - [x] Add `showPatrolPaths` toggle in `` ` `` debug panel and tune `DEFAULT_CONFIG` (`writeTime: 2.0`, `throwMaxRange: 10`, `throwFlightTime: 0.6`, `coneRange: 5`)
+
+## M9: Visual Themes & Map Presentation
+**Timebox Status:** `Completed` (`2026-12-29`)
+- [x] Theme system with a Settings screen, pause-screen toggle and saved choice
+- [x] `Warm Library`: people and lamplight vision cones
+- [x] `Old Academy` (default): uniforms, prefect and staff, autumn cones, wooden floors, brick walls, desks, bookshelves
+- [x] Remove map zone labels; animated double door for teachers entering and leaving
+- [x] Floors and furniture for `Warm Library`
+- [x] Themed HUD, menus and map thumbnails
+- [x] Playtest readability and door timing on a real screen

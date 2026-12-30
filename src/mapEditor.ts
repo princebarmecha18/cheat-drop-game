@@ -1,6 +1,11 @@
 import { CANVAS_H, CANVAS_W, SUBJECT_MAP, TILE_SIZE } from "./config.ts";
 import { activeMapData, applyMapData } from "./map.ts";
-import { BUILT_IN_MAPS, DEFAULT_MAP_DATA, cloneMapData } from "./mapData.ts";
+import {
+  BUILT_IN_MAPS,
+  DEFAULT_MAP_DATA,
+  cloneMapData,
+  findMapDataProblem
+} from "./mapData.ts";
 import type { MapData, Point, Rect, SubjectId } from "./types.ts";
 
 const SAVED_MAPS_KEY = "passing_notes_saved_maps_v1";
@@ -41,7 +46,10 @@ function loadSavedMapsDict(): Record<string, MapData> {
       }
       localStorage.removeItem(LEGACY_MAP_KEY);
     }
-    return dict;
+    // Skip broken saves so one bad map cannot stop the game from loading.
+    return Object.fromEntries(
+      Object.entries(dict).filter(([, map]) => findMapDataProblem(map) === null)
+    );
   } catch {
     return {};
   }
@@ -381,8 +389,9 @@ export function initMapEditor(onApplyAndRestart: () => void): MapEditorControlle
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw) as MapData;
-      if (!parsed || !Array.isArray(parsed.walls) || !Array.isArray(parsed.desks)) {
-        window.alert("Invalid MapData JSON.");
+      const problem = findMapDataProblem(parsed);
+      if (problem) {
+        window.alert(`Invalid map JSON. Check: ${problem}`);
         return;
       }
       draftMap = cloneMapData(parsed);
@@ -481,9 +490,11 @@ export function initMapEditor(onApplyAndRestart: () => void): MapEditorControlle
       draftMap.playerSpawn = { x: sx, y: sy };
       commitDraft(false);
     } else if (tool === "door") {
-      draftMap.doorPos = { x: sx, y: Math.max(1.4, sy) };
+      // Only the column matters: the door always sits in the top wall.
+      const doorX = Math.max(1.8, Math.min(26.2, sx));
+      draftMap.doorPos = { x: doorX, y: 1.4 };
       draftMap.doorRect = {
-        x: sx - 0.8,
+        x: doorX - 0.8,
         y: 0.15,
         w: 1.6,
         h: 0.85

@@ -98,8 +98,11 @@ export function initHud(callbacks: {
       needLabelEl.textContent = reqSub.label.toUpperCase();
     }
 
-    const mins = Math.floor(game.elapsed / 60);
-    const secs = Math.floor(game.elapsed % 60);
+    // Prototype mode is a countdown; endless mode shows time survived.
+    const shown =
+      CONFIG.gameMode === "prototype" ? Math.ceil(game.timeRemaining) : Math.floor(game.elapsed);
+    const mins = Math.floor(shown / 60);
+    const secs = shown % 60;
     timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
     if (lastMuted !== isMuted) {

@@ -1,5 +1,7 @@
 # Decisions Log
 
+- **Futuristic AI / Robot Proctor setting (optical-only vision cones, no hearing/footstep detection)** over *human teachers* — gives a clear, lore-consistent reason why teachers do not hear footsteps behind them and sets the visual/mechanical direction going forward.
+
 - **Modular Vite + TypeScript browser-first app (`src/`, `index.html`) with archived prototype snapshots (`prototypes/index-v0.1.2.html`, `prototypes/index-v0.1.3.html`)** over *staying in a single ~2,800-line HTML file* — keeps HTML5 Canvas + Web Audio zero-engine architecture while enabling clean modules, strict types, and Endless v1 expansion.
 - **Endless v1 as default `gameMode` (`"endless"` default, `"prototype"` still selectable in `` ` `` debug panel)** over *hard-replacing Prototype mode* — supports Endless Score Mode (`directPassPoints: 150`, `throwPoints: 100`, alternating Friend bench after every delivery, `scoreTeacherStep: 400`) while preserving original prototype testing.
 - **In-Browser Map Editor (`Tab`) + JSON Map Library (`6` built-in presets + `localStorage` Saved Maps dropdown)** over *manually translating PNGs into coordinates* — enables instant visual layout edits, Copy/Import JSON, and switching between `Classroom 5x5`, `Dual Doors (Staggered)`, `Study Hall 4x4`, `Split Hall 4x5`, `Grand Exam Hall 6x5`, and `Library Maze 3x5`.
@@ -15,3 +17,8 @@
 - **`landingSpot()` snaps floor chits inside obstacles to nearest walkable cell while catch-zone uses raw coordinates** over *snapping before catch check* — keeps desk catches accurate without trapping dropped chits inside desks.
 - **Hold `M5.3` telemetry export & `Concept Art` exploration** over *building them now* — keeps focus on map rework, cone feel, and playtesting first.
 - **Split Notion hub (`PRD Documentation`, `Features`, `Bug Fixes`, `Concept Art`, `Prototype Roadmap` Kanban)** over *one long document* — keeps roadmap status and parked ideas easy to scan.
+- **Switchable visual themes (`Old Academy` default, `Warm Library`, `Classic`)** over *committing the whole game to one look* — themes live in `src/themes/`, only draw, and never change hitboxes or cones. A robot-proctor look can be added later as another theme.
+- **Code-drawn, top-down-with-depth art** over *image sprites or an angled camera* — keeps the existing map, aiming and editor unchanged with no asset pipeline.
+- **`Old Academy` takes a boarding-school mood (inspired by *Bully*) with original characters and art** over *copying that game's characters or assets*.
+- **No zone labels on the map; a swinging double door for tag-ins (`src/door.ts`)** over *text labels and a flat `DOOR` box* — applies to every theme, including Classic.
+- **Teachers ignore floor chits outside their patrol area** over *walking to the threshold and confiscating from a distance* (the old bug) or *entering the library* — follows T-6 and A-2; notes deep in the library stay for the player to pick up.
