@@ -1,4 +1,5 @@
 import { CONFIG, TILE_SIZE } from "../config.ts";
+import { drawNameTag } from "./figureTheme.ts";
 import type { Theme } from "./types.ts";
 
 /** The original dark-blue look: flat shapes and text badges. */
@@ -85,12 +86,7 @@ export const classicTheme: Theme = {
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "800 10px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(t.name, tx, ty);
-    ctx.textBaseline = "alphabetic";
+    drawNameTag(ctx, tx, ty + rPx + 13, t.name);
 
     let badge = "PATROL";
     let badgeColor = "#fca5a5";
@@ -129,7 +125,7 @@ export const classicTheme: Theme = {
       ctx.restore();
     }
 
-    ctx.font = "700 10px Inter, sans-serif";
+    ctx.font = "700 14px Caveat, cursive";
     const textW = ctx.measureText(badge).width + 10;
     const labelY = t.state === "Cooldown" ? ty - rPx - 36 : ty - rPx - 18;
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)";

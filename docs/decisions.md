@@ -22,3 +22,11 @@
 - **`Old Academy` takes a boarding-school mood (inspired by *Bully*) with original characters and art** over *copying that game's characters or assets*.
 - **No zone labels on the map; a swinging double door for tag-ins (`src/door.ts`)** over *text labels and a flat `DOOR` box* — applies to every theme, including Classic.
 - **Teachers ignore floor chits outside their patrol area** over *walking to the threshold and confiscating from a distance* (the old bug) or *entering the library* — follows T-6 and A-2; notes deep in the library stay for the player to pick up.
+- **Full-page gradient wash + translucent frosted UI surfaces with `Caveat` script accents and `200ms ease` transitions** over *opaque dark-slate cards* — keeps theme cohesion across `Old Academy`, `Warm Library`, and `Classic`.
+- **Left-aligned Title screen, tabbed Options pane (`Controls`, `Audio` with `0–100%` persistent SFX volume slider, `Theme`), and 3-frame landscape Map Select carousel with minimap previews** over *single-column stacked menus and portrait map grid*.
+- **Minimalist gameplay HUD (centered 3-slot inventory, Pause button only on right; timer, HUD SFX/Menu buttons, and bottom hint strip removed)** over *cluttered HUD bars* — volume slider, hovering Controls card, and `Exit` live in the Pause screen.
+- **Fixed blue-and-gold palette for the title menus** over *following the in-game theme* — the menus sit on blue-and-gold art; the game, pause and end screens still follow the theme.
+- **Logo only on the title screen (`menu-bg.webp`), logo-free copy behind sub-screens (`menu-bg-plain.webp`)** over *one background everywhere* — the painted logo showed behind panels. The original art is kept in `assets/menu-bg.jpg`.
+- **`Caveat` for all text, including canvas labels** over *a handwritten accent on a sans-serif UI* — replaces the earlier accent-only use; CSS `font-size-adjust` and larger canvas sizes keep small text readable.
+- **Teacher display names (`TEACHER_NAMES` in `src/ai.ts`) with `C1`/`T1`/`T2`/`T3` kept in map data** over *renaming the map data* — saved maps and the editor keep working.
+- **Skip canvas redraws when the scene is hidden or frozen (`draw()` in `src/main.ts`)** over *redrawing every frame* — saves work behind menus.

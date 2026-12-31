@@ -325,10 +325,7 @@ export function updateProjectiles(
         for (const teacher of game.teachers) {
           if (isTeacherConeLethal(teacher) && isFriendDeskCoveredByCone(game, teacher)) {
             teacher.state = "Caught";
-            const label =
-              teacher.role === "corridor"
-                ? "Corridor Teacher (C1)"
-                : `Exam Hall Teacher (${teacher.name})`;
+            const label = teacher.name;
             onLoss(
               "Friend Caught!",
               `${label} saw the thrown chit land on your friend's desk.`,

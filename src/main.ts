@@ -37,6 +37,7 @@ import { loadSavedMapData } from "./mapCatalog.ts";
 import type { MapEditorController } from "./mapEditor.ts";
 import { initMenus } from "./menu.ts";
 import { renderGame } from "./render.ts";
+import { getTheme } from "./themes/index.ts";
 import type { GameState, Station } from "./types.ts";
 
 const HIGH_SCORE_KEY = "passing_notes_high_score_v1";
@@ -287,20 +288,8 @@ const hud = initHud({
   onSelectSlot: (idx) => {
     selectSlot(idx);
   },
-  onToggleMute: () => {
-    toggleMuted();
-    menus.syncPauseOverlay(game.paused);
-  },
   onTogglePause: () => {
     togglePause();
-  },
-  onOpenMenu: () => {
-    if (mapEditor?.isOpen()) mapEditor.toggle();
-    cancelAim();
-    game.paused = false;
-    menus.syncPauseOverlay(false);
-    endOverlayEl.classList.remove("visible");
-    menus.openStartMenu(game.highScore);
   },
   onToggleDebug: () => {
     debugPanel?.toggle();
@@ -530,14 +519,41 @@ function update(dt: number): void {
   }
 }
 
+/** The frozen scene already on the canvas, or "" while it is changing. */
+let frozenFrame = "";
+let frozenGame: GameState | null = null;
+
+/** Draws only when the canvas would look different and can be seen. */
+function draw(): void {
+  if (!mapEditor?.isOpen()) {
+    // The title menus cover the canvas completely.
+    if (menus.isStartOpen()) {
+      frozenFrame = "";
+      return;
+    }
+    // Nothing moves on the pause or end screen, but the theme can change.
+    if (game.paused || game.status !== "playing") {
+      const frame = `${getTheme().id}:${game.status}`;
+      if (frame === frozenFrame && game === frozenGame) return;
+      frozenFrame = frame;
+      frozenGame = game;
+    } else {
+      frozenFrame = "";
+    }
+  } else {
+    frozenFrame = "";
+  }
+  renderGame(ctx, game, input, nearStation);
+  mapEditor?.renderOverlay(ctx);
+}
+
 let lastTime = performance.now();
 function loop(now: number): void {
   const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
 
   update(dt);
-  renderGame(ctx, game, input, nearStation);
-  mapEditor?.renderOverlay(ctx);
+  draw();
   hud.sync(game);
   requestAnimationFrame(loop);
 }

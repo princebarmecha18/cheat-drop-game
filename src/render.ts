@@ -197,9 +197,9 @@ export function renderGame(
     drawSubjectIcon(ctx, st.subject, sx, sy, 18);
 
     ctx.fillStyle = sub.light;
-    ctx.font = "700 11px Inter, sans-serif";
+    ctx.font = "700 15px Caveat, cursive";
     ctx.textAlign = "center";
-    ctx.fillText(sub.label.toUpperCase(), sx, sy + 30);
+    ctx.fillText(sub.label.toUpperCase(), sx, sy + 33);
   }
 
   // 4. Friend pass radius & catch zone indicators
@@ -391,7 +391,7 @@ export function renderGame(
     ctx.fill();
     if (target.blockedByWall) {
       ctx.fillStyle = "#fca5a5";
-      ctx.font = "800 10px Inter, sans-serif";
+      ctx.font = "700 14px Caveat, cursive";
       ctx.textAlign = "center";
       ctx.fillText("WALL", ex, ey - 16);
     }
@@ -478,7 +478,7 @@ export function renderGame(
   if (nearStation && !p.isWriting && game.status === "playing") {
     const promptText =
       count >= CONFIG.maxChits ? "CHITS FULL" : "HOLD [E / SPACE] TO WRITE";
-    ctx.font = "700 11px Inter, sans-serif";
+    ctx.font = "700 15px Caveat, cursive";
     ctx.textAlign = "center";
     ctx.fillStyle = count >= CONFIG.maxChits ? "#f87171" : "#e2e8f0";
     ctx.fillText(promptText, px, py - pr - 12);
@@ -488,7 +488,7 @@ export function renderGame(
   for (const cue of game.floatingCues) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, cue.timer / cue.duration));
-    ctx.font = "800 12px Inter, sans-serif";
+    ctx.font = "700 16px Caveat, cursive";
     ctx.textAlign = "center";
     ctx.fillStyle = cue.color;
     ctx.fillText(cue.text, cue.x * TILE_SIZE, cue.y * TILE_SIZE);

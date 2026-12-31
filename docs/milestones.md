@@ -76,8 +76,12 @@
 - [x] Playtest readability and door timing on a real screen
 
 ## M10: Menu Polish, Mobile & Console Controls, Soundtrack & SFX
-**Timebox Status:** `Pending` (noted `2026-12-30`)
-- [ ] Make the main menu / title page more attractive
+**Timebox Status:** `In Progress` (Menu/UI Polish Done `2026-12-31`; Controls & Audio Upgrades Pending)
+- [x] Make the main menu / title page more attractive (gradient wash & translucent UI, left-aligned Title screen, tabbed Options pane with Controls/Audio/Theme & SFX volume slider, 3-frame landscape Map Select carousel with minimap previews, streamlined HUD with centered inventory slots, Pause audio slider & hovering Controls card)
+- [x] Second polish pass: logo-free art behind sub-screens, blue-and-gold menu palette, How to Play cards, grouped Pause card, theme previews, GitHub & LinkedIn links in Credits
+- [x] `Caveat` handwriting font for all text, named teachers, end-screen `Return` button
+- [x] Page description and social preview image
+- [x] Performance: WebP menu backgrounds; no canvas redraw behind the title menu or while paused / on the end screen
 - [ ] Add mobile touch controls (virtual joystick, touch-and-drag sling throw, context-sensitive write button)
 - [ ] Add console / gamepad controls (Xbox & PlayStation via Gamepad API)
 - [ ] Compose/integrate soundtrack and upgrade SFX (including door sounds & dynamic tension)

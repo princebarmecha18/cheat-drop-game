@@ -1,9 +1,11 @@
-import { isMuted } from "./audio.ts";
+import { getSfxVolume, isMuted, setSfxVolume } from "./audio.ts";
 import { MAP_COLS, MAP_ROWS, SUBJECT_MAP } from "./config.ts";
+import { getSubjectSvg } from "./hud.ts";
 import { activeMapData } from "./map.ts";
 import { getActiveMapId, getAvailableMaps, selectMapById } from "./mapCatalog.ts";
+import { createThemePreview } from "./themePreview.ts";
 import { THEMES, getTheme, setTheme } from "./themes/index.ts";
-import type { MapData } from "./types.ts";
+import type { MapData, SubjectId } from "./types.ts";
 
 const THUMB_PALETTES: Record<
   string,
@@ -81,14 +83,14 @@ function drawMapThumbnail(canvas: HTMLCanvasElement, map: MapData): void {
   for (const st of map.stations) {
     ctx.fillStyle = SUBJECT_MAP[st.subject].color;
     ctx.beginPath();
-    ctx.arc(st.x * sx, st.y * sy, 3.2, 0, Math.PI * 2);
+    ctx.arc(st.x * sx, st.y * sy, 3.6, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Player spawn
   ctx.fillStyle = pal.spawn;
   ctx.beginPath();
-  ctx.arc(map.playerSpawn.x * sx, map.playerSpawn.y * sy, 3, 0, Math.PI * 2);
+  ctx.arc(map.playerSpawn.x * sx, map.playerSpawn.y * sy, 3.4, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -114,6 +116,8 @@ export function initMenus(callbacks: {
   const mapViewEl = document.getElementById("menuMapView") as HTMLDivElement;
   const howToViewEl = document.getElementById("menuHowToView") as HTMLDivElement;
   const creditsViewEl = document.getElementById("menuCreditsView") as HTMLDivElement;
+  const titleBestScoreEl = document.getElementById("titleBestScore") as HTMLElement;
+  const titleNavBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".title-nav-btn"));
 
   const menuStartBtn = document.getElementById("menuStartBtn") as HTMLButtonElement;
   const menuHowToBtn = document.getElementById("menuHowToBtn") as HTMLButtonElement;
@@ -124,8 +128,8 @@ export function initMenus(callbacks: {
   const menuRandomMapBtn = document.getElementById("menuRandomMapBtn") as HTMLButtonElement;
 
   const mapPickerGridEl = document.getElementById("mapPickerGrid") as HTMLDivElement;
-  const menuBestScoreEl = document.getElementById("menuBestScore") as HTMLSpanElement;
-  const menuMapCountEl = document.getElementById("menuMapCount") as HTMLSpanElement;
+  const mapPrevBtn = document.getElementById("mapPrevBtn") as HTMLButtonElement;
+  const mapNextBtn = document.getElementById("mapNextBtn") as HTMLButtonElement;
   const menuPlayBtn = document.getElementById("menuPlayBtn") as HTMLButtonElement;
   const menuEditorBtn = document.getElementById("menuEditorBtn") as HTMLButtonElement | null;
 
@@ -141,16 +145,49 @@ export function initMenus(callbacks: {
   const menuSettingsBtn = document.getElementById("menuSettingsBtn") as HTMLButtonElement;
   const menuSettingsBackBtn = document.getElementById("menuSettingsBackBtn") as HTMLButtonElement;
   const themeOptionsEl = document.getElementById("themeOptions") as HTMLDivElement;
+  const settingsMuteBtn = document.getElementById("settingsMuteBtn") as HTMLButtonElement;
+  const settingsVolumeSlider = document.getElementById("settingsVolumeSlider") as HTMLInputElement;
+  const settingsVolumeValue = document.getElementById("settingsVolumeValue") as HTMLSpanElement;
+  const settingsTabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-settings-tab]")
+  );
+  const settingsPanels: Record<string, HTMLDivElement> = {
+    controls: document.getElementById("settingsPanelControls") as HTMLDivElement,
+    audio: document.getElementById("settingsPanelAudio") as HTMLDivElement,
+    theme: document.getElementById("settingsPanelTheme") as HTMLDivElement
+  };
   const pauseThemeBtn = document.getElementById("pauseThemeBtn") as HTMLButtonElement;
+  const pauseVolumeSlider = document.getElementById("pauseVolumeSlider") as HTMLInputElement;
+  const pauseVolumeValue = document.getElementById("pauseVolumeValue") as HTMLSpanElement;
+  const pauseControlsBtn = document.getElementById("pauseControlsBtn") as HTMLButtonElement;
+  const pauseControlsModal = document.getElementById("pauseControlsModal") as HTMLDivElement;
+  const pauseControlsCloseBtn = document.getElementById("pauseControlsCloseBtn") as HTMLButtonElement;
 
   let startOpen = true;
+  let currentView: "title" | "map" | "howto" | "credits" | "settings" = "title";
+  const settingsTabOrder = ["controls", "audio", "theme"] as const;
+  let activeSettingsTab: (typeof settingsTabOrder)[number] = "controls";
 
   const setView = (view: "title" | "map" | "howto" | "credits" | "settings"): void => {
+    currentView = view;
+    startOverlayEl.classList.toggle("is-title", view === "title");
     titleViewEl.style.display = view === "title" ? "flex" : "none";
     mapViewEl.style.display = view === "map" ? "flex" : "none";
     howToViewEl.style.display = view === "howto" ? "flex" : "none";
     creditsViewEl.style.display = view === "credits" ? "flex" : "none";
     settingsViewEl.style.display = view === "settings" ? "flex" : "none";
+  };
+
+  const setSettingsTab = (tab: (typeof settingsTabOrder)[number]): void => {
+    activeSettingsTab = tab;
+    for (const btn of settingsTabs) {
+      const isSelected = btn.dataset.settingsTab === tab;
+      btn.classList.toggle("active", isSelected);
+      btn.setAttribute("aria-selected", String(isSelected));
+    }
+    for (const [key, panel] of Object.entries(settingsPanels)) {
+      panel.style.display = key === tab ? "block" : "none";
+    }
   };
 
   const renderThemeOptions = (): void => {
@@ -165,7 +202,7 @@ export function initMenus(callbacks: {
       name.textContent = theme.label;
       const about = document.createElement("span");
       about.textContent = theme.description;
-      option.append(name, about);
+      option.append(createThemePreview(theme), name, about);
       option.addEventListener("click", () => {
         setTheme(theme.id);
         renderThemeOptions();
@@ -175,67 +212,79 @@ export function initMenus(callbacks: {
   };
 
   const syncPauseThemeLabel = (): void => {
-    pauseThemeBtn.textContent = `Theme: ${getTheme().label}`;
+    pauseThemeBtn.textContent = `${getTheme().label} ›`;
+  };
+
+  const stepMap = (delta: number): void => {
+    const maps = getAvailableMaps();
+    if (maps.length === 0) return;
+    const activeId = getActiveMapId();
+    const curIdx = Math.max(
+      0,
+      maps.findIndex((m) => m.id === activeId)
+    );
+    const nextIdx = (curIdx + delta + maps.length) % maps.length;
+    const next = maps[nextIdx];
+    if (next && selectMapById(next.id)) {
+      callbacks.onSelectMap();
+      renderMapPicker();
+    }
   };
 
   const renderMapPicker = (): void => {
     const maps = getAvailableMaps();
     const activeId = getActiveMapId();
-    menuMapCountEl.textContent = `${maps.length} ${maps.length === 1 ? "Map" : "Maps"}`;
     mapPickerGridEl.innerHTML = "";
+    if (maps.length === 0) return;
 
-    for (const entry of maps) {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = `map-card${entry.id === activeId ? " selected" : ""}`;
+    const activeIdx = Math.max(
+      0,
+      maps.findIndex((m) => m.id === activeId)
+    );
+
+    const visibleEntries =
+      maps.length >= 3
+        ? [
+            maps[(activeIdx - 1 + maps.length) % maps.length],
+            maps[activeIdx],
+            maps[(activeIdx + 1) % maps.length]
+          ]
+        : maps;
+
+    for (const entry of visibleEntries) {
+      const isSelected = entry.id === maps[activeIdx].id;
+      const frame = document.createElement("button");
+      frame.type = "button";
+      frame.className = `map-frame${isSelected ? " selected" : ""}`;
+      frame.setAttribute("aria-pressed", String(isSelected));
 
       const preview = document.createElement("canvas");
-      preview.className = "map-card-preview";
-      preview.width = 224;
-      preview.height = 128;
+      preview.className = "map-frame-preview";
+      preview.width = 336;
+      preview.height = 192;
       drawMapThumbnail(preview, entry.data);
 
-      const info = document.createElement("div");
-      info.className = "map-card-info";
-
-      const left = document.createElement("div");
-      const nameEl = document.createElement("div");
-      nameEl.className = "map-card-name";
+      const nameEl = document.createElement("span");
+      nameEl.className = "map-frame-name";
       nameEl.textContent = entry.data.name;
 
-      const metaEl = document.createElement("div");
-      metaEl.className = "map-card-meta";
-      metaEl.textContent = `${entry.data.desks.length} desks • ${entry.data.teachers.length} teachers`;
+      frame.append(preview, nameEl);
 
-      left.appendChild(nameEl);
-      left.appendChild(metaEl);
-      info.appendChild(left);
-
-      if (entry.isCustom) {
-        const badge = document.createElement("span");
-        badge.className = "map-card-badge";
-        badge.textContent = "Custom";
-        info.appendChild(badge);
-      }
-
-      card.appendChild(preview);
-      card.appendChild(info);
-
-      card.addEventListener("click", () => {
-        card.blur();
-        if (selectMapById(entry.id)) {
+      frame.addEventListener("click", () => {
+        frame.blur();
+        if (entry.id !== activeId && selectMapById(entry.id)) {
           callbacks.onSelectMap();
           renderMapPicker();
         }
       });
 
-      mapPickerGridEl.appendChild(card);
+      mapPickerGridEl.appendChild(frame);
     }
   };
 
   const openStartMenu = (highScore: number, initialView: "title" | "map" = "title"): void => {
     startOpen = true;
-    menuBestScoreEl.textContent = String(highScore);
+    titleBestScoreEl.textContent = String(highScore);
     pauseOverlayEl.classList.remove("visible");
     if (initialView === "map") {
       renderMapPicker();
@@ -249,17 +298,36 @@ export function initMenus(callbacks: {
     startOverlayEl.classList.remove("visible");
   };
 
-  const syncPauseMuteLabel = (): void => {
-    pauseMuteBtn.textContent = isMuted ? "Audio: Muted (M)" : "Audio: SFX On (M)";
+  const syncPauseAudio = (): void => {
+    const pct = Math.round(getSfxVolume() * 100);
+    pauseMuteBtn.textContent = isMuted ? "Off" : "On";
+    pauseMuteBtn.classList.toggle("muted", isMuted);
+    pauseVolumeSlider.value = String(pct);
+    pauseVolumeValue.textContent = `${pct}%`;
+  };
+
+  const syncSettingsAudio = (): void => {
+    const pct = Math.round(getSfxVolume() * 100);
+    settingsVolumeSlider.value = String(pct);
+    settingsVolumeValue.textContent = `${pct}%`;
+    settingsMuteBtn.textContent = isMuted ? "Off" : "On";
+    settingsMuteBtn.classList.toggle("muted", isMuted);
+  };
+
+  const setPauseControlsOpen = (open: boolean): void => {
+    pauseControlsModal.style.display = open ? "flex" : "none";
+    pauseControlsBtn.setAttribute("aria-expanded", String(open));
   };
 
   const syncPauseOverlay = (paused: boolean): void => {
     if (paused && !startOpen) {
       pauseMapNameEl.textContent = `Map: ${activeMapData.name}`;
-      syncPauseMuteLabel();
+      syncPauseAudio();
       syncPauseThemeLabel();
+      setPauseControlsOpen(false);
       pauseOverlayEl.classList.add("visible");
     } else {
+      setPauseControlsOpen(false);
       pauseOverlayEl.classList.remove("visible");
     }
   };
@@ -333,7 +401,7 @@ export function initMenus(callbacks: {
   pauseMapPickerBtn.addEventListener("click", () => {
     pauseMapPickerBtn.blur();
     callbacks.onRestart();
-    openStartMenu(callbacks.getHighScore(), "map");
+    openStartMenu(callbacks.getHighScore(), "title");
   });
 
   pauseEditorBtn?.addEventListener("click", () => {
@@ -344,13 +412,116 @@ export function initMenus(callbacks: {
   pauseMuteBtn.addEventListener("click", () => {
     pauseMuteBtn.blur();
     callbacks.onToggleMute();
-    syncPauseMuteLabel();
+    syncPauseAudio();
+  });
+
+  pauseVolumeSlider.addEventListener("input", () => {
+    setSfxVolume(Number(pauseVolumeSlider.value) / 100);
+    syncPauseAudio();
   });
 
   menuSettingsBtn.addEventListener("click", () => {
     menuSettingsBtn.blur();
     renderThemeOptions();
+    syncSettingsAudio();
+    setSettingsTab("controls");
     setView("settings");
+  });
+
+  for (const tabBtn of settingsTabs) {
+    tabBtn.addEventListener("click", () => {
+      tabBtn.blur();
+      const tab = tabBtn.dataset.settingsTab as (typeof settingsTabOrder)[number] | undefined;
+      if (tab && settingsTabOrder.includes(tab)) {
+        setSettingsTab(tab);
+      }
+    });
+  }
+
+  for (const navBtn of titleNavBtns) {
+    navBtn.addEventListener("mouseenter", () => {
+      for (const b of titleNavBtns) b.classList.remove("active");
+      navBtn.classList.add("active");
+    });
+    navBtn.addEventListener("focus", () => {
+      for (const b of titleNavBtns) b.classList.remove("active");
+      navBtn.classList.add("active");
+    });
+  }
+
+  mapPrevBtn.addEventListener("click", () => {
+    mapPrevBtn.blur();
+    stepMap(-1);
+  });
+
+  mapNextBtn.addEventListener("click", () => {
+    mapNextBtn.blur();
+    stepMap(1);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (!startOpen) return;
+    if (currentView === "map") {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") {
+        e.preventDefault();
+        stepMap(-1);
+      } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+        e.preventDefault();
+        stepMap(1);
+      } else if (e.code === "Enter") {
+        e.preventDefault();
+        closeStartMenu();
+        callbacks.onStartRun();
+      } else if (e.code === "Escape") {
+        e.preventDefault();
+        setView("title");
+      }
+      return;
+    }
+    if (currentView === "settings") {
+      if (e.code === "KeyQ" || e.code === "ArrowLeft") {
+        e.preventDefault();
+        const idx = settingsTabOrder.indexOf(activeSettingsTab);
+        setSettingsTab(settingsTabOrder[(idx - 1 + settingsTabOrder.length) % settingsTabOrder.length]);
+      } else if (e.code === "KeyE" || e.code === "ArrowRight") {
+        e.preventDefault();
+        const idx = settingsTabOrder.indexOf(activeSettingsTab);
+        setSettingsTab(settingsTabOrder[(idx + 1) % settingsTabOrder.length]);
+      } else if (e.code === "Escape") {
+        e.preventDefault();
+        setView("title");
+      }
+    } else if (currentView !== "title" && e.code === "Escape") {
+      e.preventDefault();
+      setView("title");
+    }
+  });
+
+  settingsMuteBtn.addEventListener("click", () => {
+    settingsMuteBtn.blur();
+    callbacks.onToggleMute();
+    syncSettingsAudio();
+  });
+
+  settingsVolumeSlider.addEventListener("input", () => {
+    setSfxVolume(Number(settingsVolumeSlider.value) / 100);
+    syncSettingsAudio();
+  });
+
+  pauseControlsBtn.addEventListener("click", () => {
+    pauseControlsBtn.blur();
+    setPauseControlsOpen(true);
+  });
+
+  pauseControlsCloseBtn.addEventListener("click", () => {
+    pauseControlsCloseBtn.blur();
+    setPauseControlsOpen(false);
+  });
+
+  pauseControlsModal.addEventListener("click", (e) => {
+    if (e.target === pauseControlsModal) {
+      setPauseControlsOpen(false);
+    }
   });
 
   menuSettingsBackBtn.addEventListener("click", () => {
@@ -364,6 +535,13 @@ export function initMenus(callbacks: {
     setTheme(THEMES[(index + 1) % THEMES.length].id);
     syncPauseThemeLabel();
   });
+
+  // Give each subject in How to Play the same colour and icon the HUD uses.
+  for (const chip of document.querySelectorAll<HTMLElement>(".subject-chip")) {
+    const subject = chip.dataset.subject as SubjectId;
+    chip.style.backgroundColor = SUBJECT_MAP[subject].color;
+    chip.insertAdjacentHTML("afterbegin", getSubjectSvg(subject, 16));
+  }
 
   setView("title");
 

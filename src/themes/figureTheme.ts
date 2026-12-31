@@ -208,6 +208,21 @@ function drawMarker(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
   ctx.restore();
 }
 
+export function drawNameTag(ctx: CanvasRenderingContext2D, x: number, y: number, name: string): void {
+  ctx.save();
+  ctx.font = "700 15px Caveat, cursive";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const width = ctx.measureText(name).width + 10;
+  ctx.fillStyle = "rgba(20, 8, 2, 0.75)";
+  ctx.beginPath();
+  ctx.roundRect(x - width / 2, y - 8, width, 16, 5);
+  ctx.fill();
+  ctx.fillStyle = "#fbf0d4";
+  ctx.fillText(name, x, y);
+  ctx.restore();
+}
+
 /** A parchment bubble holding "!", "?" or dots. */
 function drawMood(
   ctx: CanvasRenderingContext2D,
@@ -234,7 +249,7 @@ function drawMood(
     ctx.stroke();
   }
   ctx.fillStyle = color;
-  ctx.font = "900 14px Georgia, serif";
+  ctx.font = "700 19px Caveat, cursive";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(symbol, x, y + 0.5);
@@ -335,6 +350,7 @@ export function createFigureTheme(style: FigureStyle): Theme {
       }
       const outfit = style.teacher(t);
       drawFigure(ctx, x, y, r, outfit, t.facing, gait.stride, gait.moving);
+      drawNameTag(ctx, x, y + r * FIGURE_SCALE + 14, t.name);
 
       const moodY = y - r - HEAD_LIFT - 16;
       if (t.state === "Alerted") {

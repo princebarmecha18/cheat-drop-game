@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cheat Drop</title>
+  <meta name="description" content="A stealth arcade game: write chits in the library, dodge the teachers' vision cones and keep your friend passing." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Cheat Drop" />
+  <meta property="og:description" content="A stealth arcade game: write chits in the library, dodge the teachers' vision cones and keep your friend passing." />
+  <meta property="og:url" content="https://cheat-drop-game.vercel.app/" />
+  <meta property="og:image" content="https://cheat-drop-game.vercel.app/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" as="image" href="/menu-bg-plain.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" />
 </head>
 <body>
   <div id="app">
@@ -35,11 +48,8 @@
       </div>
 
       <div class="hud-card hud-right">
-        <div id="hudTimer" class="hud-timer">00:00</div>
         <div class="hud-actions">
-          <button id="hudMuteBtn" type="button" title="Toggle Audio (M)">SFX</button>
           <button id="hudPauseBtn" type="button" title="Pause Game (P)">Pause</button>
-          <button id="hudMenuBtn" type="button" title="Start Menu & Map Picker">Menu</button>
         </div>
       </div>
     </header>
@@ -53,7 +63,6 @@
       <div class="hud-controls">
         <button id="editMapBtn" type="button" data-dev-only>Edit Map (Tab)</button>
         <button id="openDebugBtn" type="button" data-dev-only>Debug (`)</button>
-        <span class="hud-hint-text">WASD/Arrows: Move | Hold E/Space: Write | 1-3/Scroll: Slot | LMB: Throw | P: Pause</span>
       </div>
     </footer>
   </div>
@@ -61,35 +70,53 @@
   <!-- Title Screen, Map Select, How to Play & Credits -->
   <div id="startOverlay" class="modal-overlay visible" aria-label="Title Screen">
     <div class="menu-card">
-      <div class="menu-header">
-        <div>
-          <div class="menu-kicker">ENDLESS STEALTH</div>
-          <h1 class="menu-title">CHEAT DROP</h1>
-          <p class="menu-subtitle">Write chits in the library, dodge teacher vision cones, and keep your friend passing.</p>
-        </div>
-        <div class="menu-best-pill">
-          <span class="menu-best-label">BEST SCORE</span>
-          <span id="menuBestScore" class="menu-best-value">0</span>
-        </div>
-      </div>
+      <!-- View 1: Title Screen (Reference 1: left-aligned logo + vertical button list) -->
+      <div id="menuTitleView" class="menu-view title-screen-view">
+        <div class="title-layout">
+          <div class="title-left">
+            <div class="title-brand">
+              <div class="menu-kicker">Endless Stealth</div>
+              <h1 class="title-logo">CHEAT DROP</h1>
+            </div>
 
-      <!-- View 1: Title Screen (3 buttons) -->
-      <div id="menuTitleView" class="menu-view">
-        <div class="title-actions">
-          <button id="menuStartBtn" type="button" class="btn-primary title-btn">Start Game</button>
-          <button id="menuHowToBtn" type="button" class="btn-secondary title-btn">How to Play</button>
-          <button id="menuSettingsBtn" type="button" class="btn-secondary title-btn">Settings</button>
-          <button id="menuCreditsBtn" type="button" class="btn-secondary title-btn">Credits</button>
+            <nav class="title-nav" aria-label="Main Menu">
+              <button id="menuStartBtn" type="button" class="title-nav-btn active">
+                <span class="title-nav-marker" aria-hidden="true">✦</span>
+                <span>Start</span>
+              </button>
+              <button id="menuHowToBtn" type="button" class="title-nav-btn">
+                <span class="title-nav-marker" aria-hidden="true">✦</span>
+                <span>How to Play</span>
+              </button>
+              <button id="menuSettingsBtn" type="button" class="title-nav-btn">
+                <span class="title-nav-marker" aria-hidden="true">✦</span>
+                <span>Options</span>
+              </button>
+              <button id="menuCreditsBtn" type="button" class="title-nav-btn">
+                <span class="title-nav-marker" aria-hidden="true">✦</span>
+                <span>Credits</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="title-right" aria-hidden="true"></div>
+        </div>
+
+        <div class="title-bottom-bar">
+          <span class="title-version">Best Score: <strong id="titleBestScore">0</strong></span>
         </div>
       </div>
 
       <!-- View 2: Map Select (after clicking Start Game) -->
-      <div id="menuMapView" class="menu-view" style="display:none;">
-        <div class="menu-section-head">
-          <span>SELECT MAP</span>
-          <span id="menuMapCount" class="menu-section-meta">6 Maps</span>
+      <div id="menuMapView" class="menu-view map-select-view" style="display:none;">
+        <div class="map-select-header">
+          <h2 class="map-select-title">SELECT MAP</h2>
         </div>
-        <div id="mapPickerGrid" class="map-picker-grid"></div>
+        <div class="map-carousel-stage">
+          <button id="mapPrevBtn" type="button" class="map-nav-arrow" aria-label="Previous Map">&#9664;</button>
+          <div id="mapPickerGrid" class="map-carousel-track"></div>
+          <button id="mapNextBtn" type="button" class="map-nav-arrow" aria-label="Next Map">&#9654;</button>
+        </div>
         <div class="menu-footer">
           <button id="menuMapBackBtn" type="button" class="btn-secondary">Back</button>
           <div class="menu-actions">
@@ -101,60 +128,165 @@
       </div>
 
       <!-- View 3: How to Play -->
-      <div id="menuHowToView" class="menu-view" style="display:none;">
-        <div class="info-panel">
-          <div class="info-item">
-            <strong>1. Check Your Friend's Request</strong>
-            <span>Look at the subject bubble above your friend's desk (or the NEED badge in the top HUD): Maths, Chemistry, or History.</span>
-          </div>
-          <div class="info-item">
-            <strong>2. Write Notes in the Library</strong>
-            <span>Walk to the matching station on the left and hold <b>E</b> or <b>Space</b> to write a chit (carry up to 3 at a time).</span>
-          </div>
-          <div class="info-item">
-            <strong>3. Deliver: Direct Pass vs. Throw</strong>
-            <span>Walk up to your friend's desk for a higher-scoring <b>Direct Pass (150 pts)</b>, or hold &amp; release <b>Left Mouse Button</b> to throw from cover <b>(100 pts)</b>. Walls block throws!</span>
-          </div>
-          <div class="info-item">
-            <strong>4. Avoid Teacher Cones &amp; Escalation</strong>
-            <span>Getting spotted ends the run. Mid-flight crossings and missed chits raise Alertness—triggering extra teachers at <b>50%</b> and <b>75%</b>, plus permanent teachers every <b>400 pts</b>.</span>
-          </div>
-          <div class="menu-controls-strip" style="margin-top: 12px;">
-            <span><b>Move:</b> WASD / Arrows</span>
-            <span><b>Write:</b> Hold E / Space</span>
-            <span><b>Slots:</b> 1-3 / Scroll</span>
-            <span><b>Throw:</b> LMB (RMB/Esc Cancel)</span>
-            <span><b>Pause:</b> P</span>
-            <span><b>Audio:</b> M</span>
-          </div>
+      <div id="menuHowToView" class="menu-view page-view" style="display:none;">
+        <h2 class="page-title">HOW TO PLAY</h2>
+        <div class="howto-grid">
+          <section class="howto-card">
+            <h3><span class="howto-step">1</span>Read the request</h3>
+            <div class="howto-row">
+              <span class="subject-chip" data-subject="maths">Maths</span>
+              <span class="subject-chip" data-subject="chemistry">Chemistry</span>
+              <span class="subject-chip" data-subject="history">History</span>
+            </div>
+            <p>Your friend's bubble and the <b>NEED</b> badge show which one.</p>
+          </section>
+          <section class="howto-card">
+            <h3><span class="howto-step">2</span>Write the chit</h3>
+            <div class="howto-row">Hold <kbd>E</kbd> or <kbd>Space</kbd></div>
+            <p>At the matching station in the library. Carry up to 3, switch with <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or scroll.</p>
+          </section>
+          <section class="howto-card">
+            <h3><span class="howto-step">3</span>Deliver it</h3>
+            <div class="howto-row"><span class="howto-points">150</span>Walk up to your friend's desk</div>
+            <div class="howto-row"><span class="howto-points">100</span>Throw: hold &amp; release <kbd>Left click</kbd></div>
+            <p>Walls block throws. Cancel with <kbd>Right click</kbd> or <kbd>Esc</kbd>.</p>
+          </section>
+          <section class="howto-card">
+            <h3><span class="howto-step">4</span>Don't get caught</h3>
+            <div class="howto-row">Stay out of the teachers' cones</div>
+            <p>Misses raise Alertness. Extra teachers arrive at <b>50%</b>, <b>75%</b> and every <b>400 pts</b>.</p>
+          </section>
         </div>
-        <div class="menu-footer">
+        <div class="howto-keys">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+          <span><kbd>P</kbd> Pause</span>
+          <span><kbd>M</kbd> Mute</span>
+          <span><kbd>R</kbd> Restart</span>
+        </div>
+        <div class="page-footer">
           <button id="menuHowToBackBtn" type="button" class="btn-secondary">Back</button>
         </div>
       </div>
 
-      <!-- View 5: Settings -->
-      <div id="menuSettingsView" class="menu-view" style="display:none;">
-        <div class="menu-section-head"><span>THEME</span></div>
-        <div id="themeOptions" class="theme-options"></div>
-        <div class="menu-footer">
-          <button id="menuSettingsBackBtn" type="button" class="btn-secondary">Back</button>
+      <!-- View 5: Settings (Reference 2: top category tabs + centered settings box) -->
+      <div id="menuSettingsView" class="menu-view page-view settings-screen-view" style="display:none;">
+        <h2 class="page-title">OPTIONS</h2>
+        <div class="settings-pane">
+          <div class="settings-tabs-bar" role="tablist" aria-label="Settings Categories">
+            <span class="settings-tab-nav-hint" aria-hidden="true">Q</span>
+            <div class="settings-tabs-list">
+              <button
+                id="settingsTabControls"
+                type="button"
+                role="tab"
+                class="settings-tab active"
+                data-settings-tab="controls"
+                aria-selected="true"
+                title="Controls"
+              >
+                <span class="settings-tab-label">Controls</span>
+              </button>
+              <button
+                id="settingsTabAudio"
+                type="button"
+                role="tab"
+                class="settings-tab"
+                data-settings-tab="audio"
+                aria-selected="false"
+                title="Audio"
+              >
+                <span class="settings-tab-label">Audio</span>
+              </button>
+              <button
+                id="settingsTabTheme"
+                type="button"
+                role="tab"
+                class="settings-tab"
+                data-settings-tab="theme"
+                aria-selected="false"
+                title="Theme"
+              >
+                <span class="settings-tab-label">Theme</span>
+              </button>
+            </div>
+            <span class="settings-tab-nav-hint" aria-hidden="true">E</span>
+          </div>
+
+          <div class="settings-tab-body">
+            <!-- Category: Controls -->
+            <div id="settingsPanelControls" class="settings-panel" role="tabpanel">
+              <div class="settings-table">
+                <div class="settings-table-row"><span>Move</span><strong>WASD / Arrows</strong></div>
+                <div class="settings-table-row"><span>Write Chit</span><strong>Hold E / Space</strong></div>
+                <div class="settings-table-row"><span>Select Slot</span><strong>1 - 3 / Scroll</strong></div>
+                <div class="settings-table-row"><span>Throw Chit</span><strong>Hold &amp; Release LMB</strong></div>
+                <div class="settings-table-row"><span>Cancel Throw</span><strong>RMB / Esc</strong></div>
+                <div class="settings-table-row"><span>Pause / Resume</span><strong>P</strong></div>
+                <div class="settings-table-row"><span>Mute / Unmute</span><strong>M</strong></div>
+                <div class="settings-table-row"><span>Restart Run</span><strong>R</strong></div>
+              </div>
+            </div>
+
+            <!-- Category: Audio -->
+            <div id="settingsPanelAudio" class="settings-panel" role="tabpanel" style="display:none;">
+              <div class="settings-table">
+                <div class="settings-table-row">
+                  <span>Sound Effects</span>
+                  <button id="settingsMuteBtn" type="button" class="btn-secondary settings-sfx-btn">SFX: On</button>
+                </div>
+                <div class="settings-table-row settings-table-row-slider">
+                  <span>SFX Volume</span>
+                  <div class="settings-volume-control">
+                    <input
+                      id="settingsVolumeSlider"
+                      class="settings-volume-slider"
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="100"
+                      aria-label="SFX Volume"
+                    />
+                    <span id="settingsVolumeValue" class="settings-volume-value">100%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category: Theme -->
+            <div id="settingsPanelTheme" class="settings-panel" role="tabpanel" style="display:none;">
+              <div id="themeOptions" class="theme-options"></div>
+            </div>
+          </div>
+
+          <div class="page-footer">
+            <button id="menuSettingsBackBtn" type="button" class="btn-secondary">Back</button>
+          </div>
         </div>
       </div>
 
       <!-- View 4: Credits -->
-      <div id="menuCreditsView" class="menu-view" style="display:none;">
-        <div class="info-panel">
+      <div id="menuCreditsView" class="menu-view page-view" style="display:none;">
+        <h2 class="page-title">CREDITS</h2>
+        <div class="info-panel credits-panel">
           <div class="info-item">
-            <strong>Cheat Drop</strong>
-            <span>Created by Prince</span>
+            <strong>Created by</strong>
+            <span class="credits-name">Prince</span>
+            <div class="credits-social">
+              <a href="https://github.com/princebarmecha18" target="_blank" rel="noopener noreferrer" aria-label="Prince on GitHub" title="GitHub">
+                <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              </a>
+              <a href="https://www.linkedin.com/in/prince-barmecha" target="_blank" rel="noopener noreferrer" aria-label="Prince on LinkedIn" title="LinkedIn">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+              </a>
+            </div>
           </div>
           <div class="info-item">
-            <strong>Built With</strong>
-            <span>TypeScript, Vite, HTML5 Canvas, and Web Audio API</span>
+            <strong>Built with</strong>
+            <span>TypeScript, Vite, HTML5 Canvas and Web Audio API</span>
           </div>
         </div>
-        <div class="menu-footer">
+        <div class="page-footer">
           <button id="menuCreditsBackBtn" type="button" class="btn-secondary">Back</button>
         </div>
       </div>
@@ -164,16 +296,58 @@
   <!-- Pause Screen -->
   <div id="pauseOverlay" class="modal-overlay" aria-label="Pause Menu">
     <div class="pause-card">
-      <div class="menu-kicker">RUN PAUSED</div>
       <h2 class="pause-title">PAUSED</h2>
       <p id="pauseMapName" class="pause-map-name">Map: Classroom 5x5</p>
       <div class="pause-actions">
         <button id="pauseResumeBtn" type="button" class="btn-primary">Resume (P)</button>
-        <button id="pauseRestartBtn" type="button" class="btn-secondary">Restart Run (R)</button>
-        <button id="pauseMapPickerBtn" type="button" class="btn-secondary">Change Map / Start Menu</button>
+        <div class="pause-pair">
+          <button id="pauseRestartBtn" type="button" class="btn-secondary">Restart (R)</button>
+          <button id="pauseControlsBtn" type="button" class="btn-secondary" aria-expanded="false">Controls</button>
+        </div>
+        <div class="pause-settings">
+          <div class="pause-setting">
+            <span>Theme</span>
+            <button id="pauseThemeBtn" type="button" class="btn-secondary" title="Next theme"></button>
+          </div>
+          <div class="pause-setting">
+            <span>Sound</span>
+            <button id="pauseMuteBtn" type="button" class="btn-secondary pause-sfx-btn" title="Mute / unmute (M)">On</button>
+          </div>
+          <div class="pause-volume-row">
+            <input
+              id="pauseVolumeSlider"
+              class="settings-volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="100"
+              aria-label="Pause SFX Volume"
+            />
+            <span id="pauseVolumeValue" class="settings-volume-value">100%</span>
+          </div>
+        </div>
         <button id="pauseEditorBtn" type="button" class="btn-secondary" data-dev-only>Open Map Editor (Tab)</button>
-        <button id="pauseThemeBtn" type="button" class="btn-secondary">Theme</button>
-        <button id="pauseMuteBtn" type="button" class="btn-secondary">Audio: SFX On (M)</button>
+        <button id="pauseMapPickerBtn" type="button" class="pause-exit">Exit to title</button>
+      </div>
+    </div>
+
+    <div id="pauseControlsModal" class="controls-hover-backdrop" style="display:none;" aria-label="Controls">
+      <div class="controls-hover-card">
+        <div class="controls-hover-header">
+          <h3 class="controls-hover-title">Controls</h3>
+          <button id="pauseControlsCloseBtn" type="button" class="btn-secondary controls-close-btn">Close</button>
+        </div>
+        <div class="controls-list">
+          <div class="controls-row"><span>Move</span><kbd>WASD / Arrows</kbd></div>
+          <div class="controls-row"><span>Write Chit</span><kbd>Hold E / Space</kbd></div>
+          <div class="controls-row"><span>Select Slot</span><kbd>1-3 / Scroll</kbd></div>
+          <div class="controls-row"><span>Throw Chit</span><kbd>Hold &amp; Release LMB</kbd></div>
+          <div class="controls-row"><span>Cancel Throw</span><kbd>RMB / Esc</kbd></div>
+          <div class="controls-row"><span>Pause / Resume</span><kbd>P</kbd></div>
+          <div class="controls-row"><span>Mute / Unmute</span><kbd>M</kbd></div>
+          <div class="controls-row"><span>Restart Run</span><kbd>R</kbd></div>
+        </div>
       </div>
     </div>
   </div>
@@ -198,7 +372,7 @@
       <p id="endReason" class="end-reason"></p>
       <div id="statsGrid" class="stats-grid"></div>
       <div class="end-actions">
-        <button id="endMenuBtn" type="button" class="btn-secondary">Map Picker</button>
+        <button id="endMenuBtn" type="button" class="btn-secondary">Return</button>
         <button id="restartBtn" type="button" class="btn-primary">Play Again (R)</button>
       </div>
     </div>

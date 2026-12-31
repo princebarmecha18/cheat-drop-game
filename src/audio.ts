@@ -1,18 +1,61 @@
 import type { RunStats } from "./types.ts";
 
+const VOLUME_STORAGE_KEY = "passing_notes_sfx_volume_v1";
+
+function loadSfxVolume(): number {
+  try {
+    const raw = localStorage.getItem(VOLUME_STORAGE_KEY);
+    if (raw === null) return 1;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function saveSfxVolume(vol: number): void {
+  try {
+    localStorage.setItem(VOLUME_STORAGE_KEY, String(vol));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 let audioCtx: AudioContext | null = null;
-export let isMuted = false;
+export let sfxVolume = loadSfxVolume();
+let lastNonZeroVolume = sfxVolume > 0 ? sfxVolume : 1;
+export let isMuted = sfxVolume === 0;
+
+export function getSfxVolume(): number {
+  return isMuted ? 0 : sfxVolume;
+}
+
+export function setSfxVolume(vol: number): void {
+  const clamped = Math.max(0, Math.min(1, vol));
+  sfxVolume = clamped;
+  if (clamped > 0) {
+    lastNonZeroVolume = clamped;
+    isMuted = false;
+  } else {
+    isMuted = true;
+  }
+  saveSfxVolume(clamped);
+}
 
 export function setMuted(muted: boolean): void {
   isMuted = muted;
+  if (!muted && sfxVolume === 0) {
+    sfxVolume = lastNonZeroVolume;
+    saveSfxVolume(sfxVolume);
+  }
 }
 
 export function toggleMuted(): void {
-  isMuted = !isMuted;
+  setMuted(!isMuted);
 }
 
 export function ensureAudio(): AudioContext | null {
-  if (isMuted) return null;
+  if (isMuted || sfxVolume <= 0) return null;
   if (!audioCtx) {
     const Ctx =
       window.AudioContext ||
@@ -34,6 +77,8 @@ function playTone(
 ): void {
   const ctx = ensureAudio();
   if (!ctx) return;
+  const scaledGain = gainVal * sfxVolume;
+  if (scaledGain <= 0.0005) return;
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -42,7 +87,7 @@ function playTone(
   if (endFreq !== null) {
     osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
   }
-  gain.gain.setValueAtTime(gainVal, now);
+  gain.gain.setValueAtTime(scaledGain, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);

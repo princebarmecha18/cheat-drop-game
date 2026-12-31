@@ -495,7 +495,7 @@ export function initMapEditor(onApplyAndRestart: () => void): MapEditorControlle
         ctx.stroke();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 9px Inter, sans-serif";
+        ctx.font = "700 12px Caveat, cursive";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(`${spec.name[0]}${wIdx + 1}`, px, py);
@@ -512,7 +512,7 @@ export function initMapEditor(onApplyAndRestart: () => void): MapEditorControlle
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = "#4ade80";
-    ctx.font = "700 9px Inter, sans-serif";
+    ctx.font = "700 12px Caveat, cursive";
     ctx.textAlign = "center";
     ctx.fillText("SPAWN", spX, spY - 14);
 
@@ -547,7 +547,7 @@ export function initMapEditor(onApplyAndRestart: () => void): MapEditorControlle
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
     ctx.fillRect(CANVAS_W / 2 - 150, CANVAS_H - 96, 300, 22);
     ctx.fillStyle = "#38bdf8";
-    ctx.font = "700 11px Inter, sans-serif";
+    ctx.font = "700 15px Caveat, cursive";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("MAP EDITOR ACTIVE • RMB ERASES / POPS WAYPOINT", CANVAS_W / 2, CANVAS_H - 85);

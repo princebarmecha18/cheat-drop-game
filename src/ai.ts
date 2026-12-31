@@ -13,6 +13,14 @@ import {
 } from "./map.ts";
 import type { GameState, Point, Segment, Teacher } from "./types.ts";
 
+/** What players see for each teacher code in the map data. */
+const TEACHER_NAMES: Record<string, string> = {
+  C1: "Ms. Dsouza",
+  T1: "Mr. Rao",
+  T2: "Mrs. Iyer",
+  T3: "Mr. Khan"
+};
+
 export function createTeachers(): Teacher[] {
   return activeMapData.teachers.map((spec, idx) => {
     const route = spec.route.length > 0 ? spec.route.map((p) => ({ ...p })) : [{ ...DOOR_POS }];
@@ -21,7 +29,7 @@ export function createTeachers(): Teacher[] {
     const startPt = isDefaultActive ? route[safeStartIdx] : DOOR_POS;
     return {
       id: idx,
-      name: spec.name,
+      name: TEACHER_NAMES[spec.name] ?? spec.name,
       role: spec.role,
       tagInIndex: spec.tagInIndex,
       hallIndex: spec.hallIndex,
@@ -391,14 +399,14 @@ export function updateTeachers(game: GameState, dt: number, onLoss: LossHandler)
     if (isTeacherConeLethal(t)) {
       if (isPointInVisionCone(t, game.player.x, game.player.y, allSegments, CONFIG.coneEdgeMargin)) {
         t.state = "Caught";
-        const label = t.role === "corridor" ? "Corridor Teacher (C1)" : `Exam Hall Teacher (${t.name})`;
+        const label = t.name;
         onLoss("Caught by Teacher!", `${label} spotted you.`, "Player seen");
         return;
       }
 
       if (game.friend.receiveTimer > 0 && isFriendDeskCoveredByCone(game, t)) {
         t.state = "Caught";
-        const label = t.role === "corridor" ? "Corridor Teacher (C1)" : `Exam Hall Teacher (${t.name})`;
+        const label = t.name;
         onLoss("Friend Caught!", `${label} spotted your friend catching the chit.`, "Friend caught");
         return;
       }

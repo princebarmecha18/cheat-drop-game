@@ -1,9 +1,8 @@
 import { getActiveTeacherCount } from "./alertness.ts";
-import { isMuted } from "./audio.ts";
 import { CONFIG, SUBJECT_MAP } from "./config.ts";
 import type { GameState, SubjectId } from "./types.ts";
 
-function getSubjectSvg(subject: SubjectId, size = 18): string {
+export function getSubjectSvg(subject: SubjectId, size = 18): string {
   if (subject === "maths") {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 4 21 19 3 19"/></svg>`;
   }
@@ -19,9 +18,7 @@ export interface HudController {
 
 export function initHud(callbacks: {
   onSelectSlot: (idx: number) => void;
-  onToggleMute: () => void;
   onTogglePause: () => void;
-  onOpenMenu: () => void;
   onToggleDebug: () => void;
 }): HudController {
   const alertLabelEl = document.getElementById("hudAlertLabel") as HTMLSpanElement;
@@ -34,24 +31,13 @@ export function initHud(callbacks: {
   const needBadgeEl = document.getElementById("hudNeedBadge") as HTMLDivElement;
   const needIconEl = document.getElementById("hudNeedIcon") as HTMLSpanElement;
   const needLabelEl = document.getElementById("hudNeedLabel") as HTMLSpanElement;
-  const timerEl = document.getElementById("hudTimer") as HTMLDivElement;
-  const muteBtn = document.getElementById("hudMuteBtn") as HTMLButtonElement;
   const pauseBtn = document.getElementById("hudPauseBtn") as HTMLButtonElement;
-  const menuBtn = document.getElementById("hudMenuBtn") as HTMLButtonElement;
   const openDebugBtn = document.getElementById("openDebugBtn") as HTMLButtonElement | null;
   const inventoryEl = document.getElementById("hudInventory") as HTMLDivElement;
 
-  muteBtn.addEventListener("click", () => {
-    muteBtn.blur();
-    callbacks.onToggleMute();
-  });
   pauseBtn.addEventListener("click", () => {
     pauseBtn.blur();
     callbacks.onTogglePause();
-  });
-  menuBtn.addEventListener("click", () => {
-    menuBtn.blur();
-    callbacks.onOpenMenu();
   });
   openDebugBtn?.addEventListener("click", () => {
     openDebugBtn.blur();
@@ -60,7 +46,6 @@ export function initHud(callbacks: {
 
   let lastSlotSignature = "";
   let lastNeedSubject: SubjectId | null = null;
-  let lastMuted: boolean | null = null;
 
   const sync = (game: GameState): void => {
     const alertPct = Math.round(game.alertness);
@@ -96,19 +81,6 @@ export function initHud(callbacks: {
       needBadgeEl.style.backgroundColor = reqSub.color;
       needIconEl.innerHTML = getSubjectSvg(lastNeedSubject, 18);
       needLabelEl.textContent = reqSub.label.toUpperCase();
-    }
-
-    // Prototype mode is a countdown; endless mode shows time survived.
-    const shown =
-      CONFIG.gameMode === "prototype" ? Math.ceil(game.timeRemaining) : Math.floor(game.elapsed);
-    const mins = Math.floor(shown / 60);
-    const secs = shown % 60;
-    timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-
-    if (lastMuted !== isMuted) {
-      lastMuted = isMuted;
-      muteBtn.textContent = isMuted ? "MUTE" : "SFX";
-      muteBtn.classList.toggle("muted", isMuted);
     }
 
     pauseBtn.textContent = game.paused ? "Resume" : "Pause";

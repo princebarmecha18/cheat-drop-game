@@ -47,7 +47,10 @@ Ideas here are **explicitly parked** so the prototype stays focused on testing t
 - **The Percher:** Stationary on a raised front platform, turning intermittently
 
 ### Content, Meta & Platforms
-- **Menu Page Polish:** Make the main menu / title page more attractive
+- [x] **Menu Page Polish:** Make the main menu / title page more attractive *(done `2026-12-31`)*
+- Confirmation before `Exit to title` ends a run
+- "Play on desktop" notice for phones, until touch controls exist
+- Sharper canvas on high-resolution screens (`devicePixelRatio`)
 - **Mobile Controls:** Virtual joystick, touch-and-drag sling throw, context-sensitive write button, responsive layout
 - **Console / Gamepad Controls:** Xbox and PlayStation controller support (Gamepad API: movement stick, aim stick/trigger throw, write/slot/pause bindings)
 - **Soundtrack & Upgraded SFX:** Background soundtrack, dynamic tension scaling with alertness, door creak/close sounds, and richer foley

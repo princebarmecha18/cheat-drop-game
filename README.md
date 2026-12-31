@@ -2,6 +2,8 @@
 
 ---
 
+**[▶ Play in your browser](https://cheat-drop-game.vercel.app)** (desktop, keyboard and mouse)
+
 ## 🎯 The Premise
 
 You're the **Wingman**. Your friend sits in the **Exam Hall** flashing a subject request, while patrolling teachers sweep raycasted vision cones across the floor. Sneak into the **Library** on the left, hold to write the matching chit, and bring it back across the threshold.
@@ -60,7 +62,7 @@ flowchart LR
 
 The Exam Hall never stays quiet for long. Pressure ramps up through **two layered escalation systems**:
 
-- **🔥 Alertness Tag-Ins (`50%` & `75%`):** Crossing a vision cone mid-flight (`+12%`), missing a throw (`+8%`), or letting a teacher confiscate a floor chit (`+10%`) pushes the Alertness meter up. At **`50%`** and **`75%`**, backup teachers (`T2`, `T3`) burst through the Exam Hall door! Drop alertness back down via clean deliveries or decay (`0.5%/s` after `6.0s` quiet) and they'll exit.
+- **🔥 Alertness Tag-Ins (`50%` & `75%`):** Crossing a vision cone mid-flight (`+12%`), missing a throw (`+8%`), or letting a teacher confiscate a floor chit (`+10%`) pushes the Alertness meter up. At **`50%`** and **`75%`**, backup teachers (**Mrs. Iyer**, **Mr. Khan**) burst through the Exam Hall door! Drop alertness back down via clean deliveries or decay (`0.5%/s` after `6.0s` quiet) and they'll exit.
 - **📈 Score Escalation (`400 pts` per step):** Every **`400` points**, an extra Exam Hall teacher becomes **permanent**, stacking alongside alertness tag-ins.
 - **🧠 9-State Teacher AI:** Teachers dynamically transition between `Patrol`, `Alerted` (`+25%` speed boost), `Investigate` (`5.0s` sweep), `Cooldown` (`1.2s` pause), `Return`, `Entering`, `Exiting`, and `Caught`—navigating around desks and walls on a `0.5`-tile A* grid.
 
@@ -74,7 +76,7 @@ The Exam Hall never stays quiet for long. Pressure ramps up through **two layere
 
 ## 🗺️ Maps & In-Browser Editor
 
-Start from the full-page **Title Screen** (**Start Game**, **How to Play**, **Settings**, **Credits**), pick any of the **6 built-in maps**, or hit **Random Map** to jump straight into a run:
+Start from the **Title Screen** (**Start**, **How to Play**, **Options**, **Credits**), browse the **6 built-in maps** in the landscape carousel (or hit **Random Map**), and adjust **Controls**, **Audio** (SFX mute + `0–100%` volume slider), or **Theme** in **Options**:
 
 | Map Preset                          | Layout Highlights                                          |
 | :---------------------------------- | :--------------------------------------------------------- |
@@ -87,24 +89,26 @@ Start from the full-page **Title Screen** (**Start Game**, **How to Play**, **Se
 
 ### 🎨 Themes
 
-Pick a look under **Settings** on the title screen, or cycle with the **Theme** button when paused. The choice is remembered, and gameplay is identical in all three.
+Pick a look under **Options** on the title screen (each has a preview), or cycle with the **Theme** button when paused. The choice is remembered, and gameplay is identical in all three.
 
 | Theme                        | Look                                                                                        |
 | :--------------------------- | :------------------------------------------------------------------------------------------ |
 | 🍂 **Old Academy** (default) | Uniforms and ties, a corridor prefect, wooden floors, brick walls, desks and bookshelves    |
-| 🕯️ **Warm Library**          | Students and teachers with faces, lamplight vision cones, plain room                        |
+| 🕯️ **Warm Library**          | Students and teachers with faces, lamplight vision cones, oak floors and desks                                    |
 | 🔵 **Classic**               | The original dots, red cones and status labels                                              |
 
-A double door swings open and shut when a teacher enters or leaves.
+A double door swings open and shut when a teacher enters or leaves. Each teacher carries a name tag: **Ms. Dsouza** (corridor), **Mr. Rao**, **Mrs. Iyer** and **Mr. Khan** (Exam Hall). The menus keep their own blue-and-gold palette whichever theme is chosen.
 
-### 🛠️ In-Browser Map Editor (`Tab`)
+### 🛠️ In-Browser Map Editor (`Tab`, local development only)
+
+The editor and debug panel run under `npm run dev` and are left out of the production build.
 
 Press **`Tab`** at any time to open the live grid editor:
 
 - Place, drag, or erase **Desks**, **Walls**, **Shelves**, **Subject Stations**, **Player Spawn**, **Tag-In Door**, and **Patrol Waypoints** (`C1`, `T1`, `T2`, `T3`).
 - Save custom maps to `localStorage` (**Save** / **Save As** / **Delete**) or share layouts via **Copy JSON** / **Import JSON**.
 
-### 🎛️ Live Debug Variables (`` ` ``)
+### 🎛️ Live Debug Variables (`` ` ``, local development only)
 
 Press **`` ` ``** (Backtick) to tune movement speeds, cone angles/ranges, alertness values, and scoring live—or toggle **`showPatrolPaths`** to visualize teacher patrol loops and real-time A* paths.
 
@@ -156,12 +160,13 @@ npm run preview
 ## 📁 Project Structure
 
 ```text
-├── assets/                 # README illustrations
+├── assets/                 # README illustrations and the original menu art
+├── public/                 # Menu backgrounds (WebP) and social preview image
 ├── docs/
 │   ├── PRD.md              # Product Requirements Document
 │   ├── backlog.md          # Post-prototype and deferred ideas
 │   ├── decisions.md        # Architecture and design decisions log
-│   └── milestones.md       # Milestone history (M1–M9)
+│   └── milestones.md       # Milestone history (M1–M10)
 ├── handoffs/               # Session handoff notes
 ├── index.html              # App shell, HUD bars, Title/Pause/End overlays, Editor & Debug UI
 ├── package.json            # Scripts (dev, build, preview) and dependencies
@@ -172,6 +177,7 @@ npm run preview
     ├── config.ts           # Default tunable config, subject metadata, seeded RNG
     ├── types.ts            # Shared TypeScript interfaces
     ├── mapData.ts          # 6 built-in map presets
+    ├── mapCatalog.ts       # Built-in and locally saved map list
     ├── map.ts              # Map geometry, occluders, A* pathfinding grid
     ├── geometry.ts         # Raycasting, line-of-sight, circle-rect & polygon math
     ├── delivery.ts         # Station writing, inventory, throwing, direct pass, floor pickups
@@ -180,6 +186,7 @@ npm run preview
     ├── render.ts           # HTML5 Canvas world renderer
     ├── door.ts             # Animated tag-in door
     ├── themes/             # Old Academy, Warm Library, Classic (drawing only)
+    ├── themePreview.ts     # Theme pictures shown in Options
     ├── hud.ts              # External top/bottom HUD DOM controller
     ├── menu.ts             # Title screen, map picker thumbnails, pause overlay
     ├── mapEditor.ts        # In-browser map editor & localStorage map library
