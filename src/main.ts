@@ -1,4 +1,7 @@
+import { inject } from "@vercel/analytics";
 import "./styles.css";
+
+inject();
 import { updateAlertness } from "./alertness.ts";
 import { createTeachers, updateTeachers } from "./ai.ts";
 import { SFX, createInitialStats, ensureAudio, toggleMuted } from "./audio.ts";
